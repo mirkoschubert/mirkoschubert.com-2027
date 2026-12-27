@@ -60,6 +60,23 @@ const de = {
     next: 'Nächstes Projekt',
     putTogether: 'Zusammensetzen',
     takeApart: 'Zerlegen'
+  },
+  piano: {
+    label: 'Flügel',
+    hint: 'Auf Abspielen drücken, dann spielen die Tasten den Titel mit. Du kannst sie auch selbst anschlagen.',
+    play: 'Abspielen',
+    pause: 'Anhalten',
+    next: 'Nächster Titel',
+    position: 'Stelle im Titel',
+    /** Where the slider is, both as minutes and seconds */
+    positionOf: '{now} von {all}',
+    failed: 'Der Titel lässt sich gerade nicht abspielen.'
+  },
+  albums: {
+    types: { single: 'Single', ep: 'EP', album: 'Album' },
+    cover: (title: string) => `Cover von "${title}"`,
+    from: (title: string, year: string) => `Aus "${title}", ${year}`,
+    keysBy: 'Einzelne Tasten: Salamander Grand Piano von Alexander Holm,'
   }
 }
 
@@ -125,6 +142,22 @@ const en: Texts = {
     next: 'Next project',
     putTogether: 'Put together',
     takeApart: 'Take apart'
+  },
+  piano: {
+    label: 'Grand piano',
+    hint: 'Press play and the keys play the track along. You can strike them yourself, too.',
+    play: 'Play',
+    pause: 'Pause',
+    next: 'Next track',
+    position: 'Position in the track',
+    positionOf: '{now} of {all}',
+    failed: 'This track cannot be played right now.'
+  },
+  albums: {
+    types: { single: 'Single', ep: 'EP', album: 'Album' },
+    cover: (title) => `Cover of "${title}"`,
+    from: (title, year) => `From "${title}", ${year}`,
+    keysBy: 'Single keys: Salamander Grand Piano by Alexander Holm,'
   }
 }
 

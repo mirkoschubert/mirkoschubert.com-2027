@@ -35,3 +35,21 @@ export const PROJECTS_QUERY =
   links[]{ label, url },
   cover{ asset, crop, hotspot }
 }`)
+
+export const ALBUMS_QUERY =
+  defineQuery(`*[_type == "album"] | order(year desc, _createdAt desc) {
+  _id,
+  title,
+  type,
+  year,
+  description,
+  spotifyUrl,
+  appleMusicUrl,
+  youtubeMusicUrl,
+  cover{ asset, crop, hotspot },
+  "tracks": tracks[defined(audioFile.asset)]{
+    _key,
+    title,
+    "file": audioFile.asset->sha1hash
+  }
+}`)

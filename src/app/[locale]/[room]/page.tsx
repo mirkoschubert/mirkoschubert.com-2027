@@ -8,7 +8,7 @@ type Props = PageProps<'/[locale]/[room]'>
 
 // Serves every room that has no folder of its own yet. As soon as a room gets
 // one, like app/[locale]/development, add it here.
-const ownFolder = ['development']
+const ownFolder = ['development', 'music']
 
 export const dynamicParams = false
 export const generateStaticParams = () =>

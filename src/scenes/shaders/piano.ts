@@ -2,11 +2,13 @@
 export const pianoFragment = `
 uniform sampler2D uPrevious, uName;
 uniform vec2 uRes, uTarget;
-uniform float uDpr, uAlpha, uDay, uLens, uFocus;
+uniform float uDpr, uGathered, uBoardMemory, uDay, uLens, uFocus;
 uniform int uFrame;
 uniform vec3 uEye, uForward, uRight, uUp;
 uniform float uFocal;
 uniform vec4 uKeys[22];
+/* Frames that still count around every key */
+uniform vec4 uMemory[22];
 uniform vec3 uColorA, uColorB, uLightA, uLightB, uSpotA, uSpotB;
 uniform vec4 uField;
 const float LENGTH = 6.38, BLACK_HEIGHT = .50, BASE_WIDTH = .29, TOP_WIDTH = .205, FRONT_LOW =
@@ -281,10 +283,11 @@ vec3 bothLights(vec3 p, vec3 n){
   return softbox(true, z, p, n)+softbox(false, z.yzx, p, n);
 }
 
-vec3 surroundings(vec3 p, vec3 r){
+/* What shines from outside. The lamps can be left out, so that none of them is seen behind text. */
+vec3 surroundings(vec3 p, vec3 r, bool lamps){
   vec3 c = mix(vec3(.010, .0095, .0095)*(1.+.8*r.y), vec3(.82, .83, .84)+.22*max(r.y, 0.),
     uDay);
-  if (r.y>.02){
+  if (lamps && r.y>.02){
     vec3 q = p+r*((uLightA.y-p.y)/r.y)-uLightA;
     c += uColorA*7.*smoothstep(6.6, 4.6, abs(q.x))*smoothstep(2.1, .9, abs(q.z));
     q = p+r*((uLightB.y-p.y)/r.y)-uLightB;
@@ -329,6 +332,19 @@ vec3 simpleLight(int kind, vec3 p, vec3 n){
   float o = blocked(p+n*.004, d, 5.) ? 0. : 1.;
   e += mix(vec3(.018, .017, .017), vec3(.86, .865, .87), uDay)*o;
   return a*e;
+}
+
+float memory(int k){
+  return k<0||k>87 ? 1e3 : uMemory[k>>2][k&3];
+}
+
+/* Only pixels near a key that has just moved have to forget quickly */
+float memoryAt(float x){
+  int w = int(floor(x)), j = blackBefore(x-1.);
+  float m = 1e3;
+  for (int i=-1;i<2;i++) if (w+i>=0 && w+i<52) m = min(m, memory(whiteKey(w+i)));
+  for (int i=0;i<3;i++) if (j+i>=4 && j+i<40) m = min(m, memory(blackKey(j+i)));
+  return m;
 }
 
 void main(){
@@ -381,7 +397,7 @@ void main(){
       int a2;
       float t2 = trace(q+n*.004, r, kind!=6, n2, a2);
       vec3 sp = t2<1e8 ? simpleLight(a2, q+r*t2, n2) + (a2==5||a2==6||a2==8 ? surroundings(q,
-        reflect(r, n2))*.05 : vec3(0.)) : surroundings(q, r);
+        reflect(r, n2), true)*.05 : vec3(0.)) : surroundings(q, r, kind!=6||brass>.5);
       if (kind!=6 && kind!=8 && (a2==6||t2>1e8)) sp += glossBand(q, r);
       if (brass>.5){
         vec3 F0 = mix(vec3(.95, .66, .30), vec3(.007), uDay);
@@ -413,7 +429,8 @@ void main(){
   /* Tells the filter what belongs together: the kind of surface, which way it faces, which key */
   float surface = t<1e8 ? float(kind)+n.y*.45+(kind<5 ? .3*mod(floor(ro.x+rd.x*t), 2.) : 0.) : 0.;
   vec4 previous = texelFetch(uPrevious, ivec2(gl_FragCoord.xy), 0);
-  o = mix(previous, vec4(c, surface), uAlpha);
+  float frames = min(uGathered, t<1e8 && kind<6 ? memoryAt(ro.x+rd.x*t) : uBoardMemory);
+  o = mix(previous, vec4(c, surface), 1./frames);
 }
 `
 

@@ -12,8 +12,10 @@ const BLACK_HEIGHT = 0.5
 /** Frames after which the picture counts as finished */
 const SETTLED_AFTER = 70
 
-/** Frames that still count while only keys move, and while everything does */
-const MEMORY_KEYS = 14
+/** Frames that count at most, around a moving key, behind the keys, and while everything moves */
+const MEMORY = 220
+const MEMORY_KEYS = 6
+const MEMORY_BOARD = 40
 const MEMORY_ALL = 5
 /** Distances the filter against grain looks at, in pixels */
 const CALM_STEPS = [1, 2, 4]
@@ -41,12 +43,15 @@ export function createPiano(gfx: Gfx) {
   const lettering = gfx.createTexture([0, 0, 0, 255])
   const keys = new Float32Array(KEYS)
   const keyGoals = new Float32Array(KEYS)
+  const keyMemory = new Float32Array(KEYS).fill(MEMORY)
   let width = 1
   let height = 1
   let time = 0
   let frame = 0
-  /** Frames gathered since something last moved */
+  /** Frames gathered since the light or the camera last moved */
   let gathered = 0
+  /** Frames since a key last moved */
+  let keysRest = MEMORY
   let previous: Target | undefined
   let next: Target | undefined
   /** One target for every distance of the filter */
@@ -96,6 +101,9 @@ export function createPiano(gfx: Gfx) {
     const right = normalize(cross(forward, [0, 1, 0]))
     return { eye, forward, right, up: cross(right, forward) }
   }
+
+  /** Frames behind the least even part of the picture */
+  const evenness = () => Math.min(gathered, MEMORY_KEYS + keysRest)
 
   return {
     state,
@@ -175,16 +183,20 @@ export function createPiano(gfx: Gfx) {
     step(seconds: number) {
       time += seconds
       let unrest = 0
-      let keysMove = false
+      keysRest = Math.min(MEMORY, keysRest + 1)
       for (let i = 0; i < KEYS; i++) {
         const goal = keyGoals[i] ?? 0
         const now = keys[i] ?? 0
         const way = goal - now
-        if (!way) continue
+        if (!way) {
+          keyMemory[i] = Math.min(MEMORY, (keyMemory[i] ?? 0) + 1)
+          continue
+        }
         // Down faster than up
         const moved = now + way * (1 - Math.exp(-seconds * (way > 0 ? 42 : 20)))
         keys[i] = Math.abs(goal - moved) < 0.004 ? goal : moved
-        keysMove = true
+        keyMemory[i] = MEMORY_KEYS
+        keysRest = 0
       }
 
       const share = 1 - Math.exp(-seconds * 3.2)
@@ -201,10 +213,8 @@ export function createPiano(gfx: Gfx) {
       follow(state.colorB, state.colorBGoal, 0.01)
       follow(state.pointer, state.pointerGoal, 0.002)
 
-      const beat =
+      state.pulse +=
         (state.pulseGoal - state.pulse) * (1 - Math.exp(-seconds * 9))
-      state.pulse += beat
-      unrest += Math.abs(beat)
 
       const dayWay = state.dayGoal - state.day
       state.day += dayWay * (1 - Math.exp(-seconds * 6))
@@ -212,7 +222,6 @@ export function createPiano(gfx: Gfx) {
 
       // While something moves, older frames may only count a little
       if (unrest > 0.0015) gathered = Math.min(gathered, MEMORY_ALL)
-      else if (keysMove) gathered = Math.min(gathered, MEMORY_KEYS)
     },
 
     draw(target?: Target) {
@@ -234,6 +243,8 @@ export function createPiano(gfx: Gfx) {
         gathered = 0
       }
       const { eye, forward, right, up } = camera()
+      // Brighter lights and a longer exposure look the same, but this way no
+      // gathered light is lost. Daylight has a fixed exposure and does not pulse.
       const brightness = 1 + state.pulse * 0.55
       const sway = state.pointer[0] * 3
       const spot = state.field[0] + state.pointer[0] * 34
@@ -249,7 +260,9 @@ export function createPiano(gfx: Gfx) {
           uRes: [width, height],
           uTarget: [width * state.target[0], height * state.target[1]],
           uDpr: w / width,
-          uAlpha: gathered <= 1 ? 1 : Math.max(1 / gathered, 1 / 220),
+          uGathered: Math.min(gathered, MEMORY),
+          uBoardMemory: MEMORY_BOARD + keysRest,
+          uMemory: keyMemory,
           uDay: state.day,
           uLens: state.lens,
           uFocus: Math.hypot(
@@ -263,8 +276,8 @@ export function createPiano(gfx: Gfx) {
           uRight: right,
           uUp: up,
           uFocal: state.focal,
-          uColorA: state.colorA.map((v) => v * brightness),
-          uColorB: state.colorB.map((v) => v * brightness),
+          uColorA: state.colorA,
+          uColorB: state.colorB,
           uLightA: [state.lightA[0] + sway, state.lightA[1], state.lightA[2]],
           uLightB: [state.lightB[0] + sway, state.lightB[1], state.lightB[2]],
           uSpotA: [spot - 9, 11, 17],
@@ -289,7 +302,7 @@ export function createPiano(gfx: Gfx) {
             uSource: smoothed,
             uStep: distance,
             uLast: i === CALM_STEPS.length - 1 ? 1 : 0,
-            uStrength: 0.01 + 0.14 / Math.sqrt(gathered)
+            uStrength: 0.01 + 0.14 / Math.sqrt(evenness())
           })
           .draw()
         smoothed = into
@@ -298,7 +311,7 @@ export function createPiano(gfx: Gfx) {
       gfx.postProcess(smoothed, target, {
         glow: state.glow * (1 - state.day),
         time,
-        exposure: state.exposure,
+        exposure: state.exposure * brightness,
         day: state.day,
         grain: 0.01,
         bottom: state.bottom,
@@ -308,7 +321,7 @@ export function createPiano(gfx: Gfx) {
     },
 
     get settled() {
-      return gathered > SETTLED_AFTER
+      return evenness() > SETTLED_AFTER
     }
   }
 }

@@ -549,6 +549,33 @@ export type PROJECTS_QUERY_RESULT = Array<{
   } | null
 }>
 
+// Source: src/sanity/queries.ts
+// Variable: ALBUMS_QUERY
+// Query: *[_type == "album"] | order(year desc, _createdAt desc) {  _id,  title,  type,  year,  description,  spotifyUrl,  appleMusicUrl,  youtubeMusicUrl,  cover{ asset, crop, hotspot },  "tracks": tracks[defined(audioFile.asset)]{    _key,    title,    "file": audioFile.asset->sha1hash  }}
+export type ALBUMS_QUERY_RESULT = Array<{
+  _id: string
+  title: string | null
+  type: 'album' | 'ep' | 'single' | null
+  year: number | null
+  description: {
+    en?: string
+    de?: string
+  } | null
+  spotifyUrl: string | null
+  appleMusicUrl: string | null
+  youtubeMusicUrl: string | null
+  cover: {
+    asset: SanityImageAssetReference | null
+    crop: SanityImageCrop | null
+    hotspot: SanityImageHotspot | null
+  } | null
+  tracks: Array<{
+    _key: string
+    title: string | null
+    file: string | null
+  }> | null
+}>
+
 // Query TypeMap
 import '@sanity/client'
 declare module '@sanity/client' {
@@ -556,5 +583,6 @@ declare module '@sanity/client' {
     '{\n  "development": count(*[_type == "project"]),\n  "music": count(*[_type == "album"].tracks[]),\n  "photography": count(*[_type == "photo"]),\n  "writing": count(*[_type == "writing"]),\n  "journalism": count(*[_type == "pressLink"])\n}': COUNTS_QUERY_RESULT
     '{\n  "latestTrack": *[_type == "album" && defined(year)] | order(year desc)[0].tracks[-1].title,\n  "photo": *[_type == "photo" && defined(image.asset)] | order(date desc)[0].image{ asset, crop, hotspot },\n  "story": *[_type == "writing" && _id == "writing-mitteilung-voyager-ii"][0]{\n    "de": pt::text(body.de),\n    "en": pt::text(body.en)\n  },\n  "headlines": *[_type == "pressLink" && defined(title)] | order(date desc)[0...14].title,\n  "firstArticle": *[_type == "pressLink" && defined(date)] | order(date asc)[0].date,\n  "lastArticle": *[_type == "pressLink" && defined(date)] | order(date desc)[0].date\n}': DOORS_QUERY_RESULT
     '*[_type == "project"] | order(year desc, _createdAt desc) {\n  _id,\n  title,\n  summary,\n  type,\n  openSource,\n  year,\n  stack,\n  links[]{ label, url },\n  cover{ asset, crop, hotspot }\n}': PROJECTS_QUERY_RESULT
+    '*[_type == "album"] | order(year desc, _createdAt desc) {\n  _id,\n  title,\n  type,\n  year,\n  description,\n  spotifyUrl,\n  appleMusicUrl,\n  youtubeMusicUrl,\n  cover{ asset, crop, hotspot },\n  "tracks": tracks[defined(audioFile.asset)]{\n    _key,\n    title,\n    "file": audioFile.asset->sha1hash\n  }\n}': ALBUMS_QUERY_RESULT
   }
 }

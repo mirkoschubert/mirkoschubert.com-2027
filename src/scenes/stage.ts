@@ -36,7 +36,10 @@ export interface Stage {
 }
 
 /** Connects a canvas to a scene: size, visibility, clock, and rest when nobody is looking. */
-export function createStage(canvas: HTMLCanvasElement): Stage {
+export function createStage(
+  canvas: HTMLCanvasElement,
+  maxRatio = MAX_RATIO
+): Stage {
   const gfx = createGfx(canvas)
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let handlers: StageHandlers | undefined
@@ -58,7 +61,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     const ratio =
       Math.min(
         devicePixelRatio || 1,
-        MAX_RATIO,
+        maxRatio,
         Math.sqrt(MAX_PIXELS / (width * height))
       ) * quality
     canvas.width = Math.round(width * ratio)
