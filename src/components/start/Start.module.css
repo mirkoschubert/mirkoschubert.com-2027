@@ -67,7 +67,7 @@
   touch-action: pan-y;
 }
 
-.lit .stage canvas {
+.hall[data-scene='running'] .stage canvas {
   opacity: 1;
 }
 
@@ -79,9 +79,17 @@
   width: var(--width);
 }
 
+/* A crack of light that opens while the scene loads, see Hall.tsx */
 .patch {
   bottom: var(--door-bottom);
   background: linear-gradient(var(--light), var(--deep));
+  box-shadow: 0 0 60px color-mix(in srgb, var(--light) 45%, transparent);
+  transform: scaleX(calc(0.03 + 0.97 * var(--progress, 0)));
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hall[data-scene='off'] {
+  --progress: 1 !important;
 }
 
 .door {
@@ -105,7 +113,7 @@
 }
 
 /* Softens the reflection on the floor behind the letters, it can be as bright as they are */
-.lit .label::before {
+.hall[data-scene='running'] .label::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -131,7 +139,7 @@
   white-space: nowrap;
 }
 
-.hall:not(.lit) .door:hover .room {
+.hall:not([data-scene='running']) .door:hover .room {
   text-decoration: underline;
   text-decoration-thickness: 2px;
 }
@@ -142,7 +150,7 @@
   transition: opacity 0.25s;
 }
 
-.lit .open .detail {
+.hall[data-scene='running'] .open .detail {
   opacity: 1;
 }
 
@@ -157,44 +165,9 @@
     transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .lit:has(.open) .door:not(.open) .room {
+  .hall[data-scene='running']:has(.open) .door:not(.open) .room {
     transform: scale(0.85);
   }
-}
-
-/* On the way through a door only the light is left */
-.entering .doors,
-.start:has(.entering) .claim,
-.start:has(.entering) .about,
-.start:has(.entering) .footer {
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.footer {
-  position: absolute;
-  right: var(--pad);
-  bottom: 16px;
-  left: var(--pad);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-  font-size: 16px;
-}
-
-.footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  text-decoration: none;
-}
-
-.footer a:hover {
-  text-decoration: underline;
-}
-
-.mail {
-  margin-left: auto;
 }
 
 @media (max-width: 860px) {
@@ -252,7 +225,7 @@
   }
 
   .detail,
-  .lit .label::before {
+  .hall[data-scene='running'] .label::before {
     display: none;
   }
 

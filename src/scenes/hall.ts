@@ -1,4 +1,4 @@
-import type { Gfx, Target } from './gfx'
+import type { Gfx, ShaderSource, Target } from './gfx'
 import { approach, mixColor } from './scene'
 import { hallFragment, hallVertex } from './shaders/hall'
 
@@ -7,6 +7,8 @@ export const MAX_DOORS = 8
 
 /** Pixels the rooms move with the pointer, about the spare width of an open door */
 const SWAY = 16
+
+export const hallShaders: ShaderSource[] = [[hallFragment, hallVertex]]
 
 export interface Door {
   /** Edges in pixels */
@@ -31,8 +33,6 @@ export function createHall(gfx: Gfx) {
     floor: 700,
     /** Size of the rooms in pixels */
     roomSize: [620, 560] as [number, number],
-    /** Centre x, centre y, factor */
-    zoom: [0, 0, 1] as [number, number, number],
     pointer: 0,
     pointerGoal: 0,
     day: 0,
@@ -86,7 +86,6 @@ export function createHall(gfx: Gfx) {
           uTime: time,
           uDay: state.day,
           uSway: state.pointer * SWAY,
-          uZoom: state.zoom,
           uEye: [width * 0.5 + state.pointer * 260, 330, 1500]
         })
         .draw()

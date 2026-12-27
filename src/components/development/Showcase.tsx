@@ -3,14 +3,15 @@
 import Image from 'next/image'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { LocalizedValue } from '@/sanity/localize'
-import type { LayersView } from '@/scenes/layers-view'
+import { LightGap } from '@/components/scene/LightGap'
+import type { LayersView, Picture } from '@/scenes/layers-view'
 import styles from './Showcase.module.css'
 
 export interface ShowcaseItem {
   name: LocalizedValue<string>
   summary?: LocalizedValue<string>
-  /** Picture of the finished page, already at the size of the scene */
-  picture: string
+  /** The finished page */
+  picture: Picture
 }
 
 interface Props {
@@ -46,7 +47,7 @@ export function Showcase({ projects, code, texts, children }: Props) {
   useEffect(() => {
     const parent = stage.current
     if (!parent) return
-    let gone = false
+    const leaving = new AbortController()
     // Made here and not in JSX: a canvas cannot be used again once its context is freed
     const canvas = document.createElement('canvas')
     parent.append(canvas)
@@ -67,20 +68,23 @@ export function Showcase({ projects, code, texts, children }: Props) {
             const line = lines.current[i]
             return text && line ? [{ text, line }] : []
           }),
+          onProgress: (share) =>
+            parent.style.setProperty('--progress', String(share)),
           onLost() {
             stop()
             setScene('off')
-          }
+          },
+          signal: leaving.signal
         })
       )
       .then((opened) => {
-        if (gone) return opened.dispose()
+        if (leaving.signal.aborted) return opened.dispose()
         view.current = opened
         canvas.addEventListener('pointermove', opened.pointerMove)
         setScene('running')
       })
       .catch((error: unknown) => {
-        if (gone) return
+        if (leaving.signal.aborted) return
         // The page works without the scene
         console.warn('The layers stay together:', error)
         canvas.remove()
@@ -88,7 +92,7 @@ export function Showcase({ projects, code, texts, children }: Props) {
       })
 
     return () => {
-      gone = true
+      leaving.abort()
       stop()
     }
   }, [])
@@ -98,7 +102,7 @@ export function Showcase({ projects, code, texts, children }: Props) {
   const showNext = () => {
     const next = (index + 1) % projects.length
     setIndex(next)
-    view.current?.show(next)
+    void view.current?.show(next)
   }
   const toggle = () => {
     setApart(!apart)
@@ -115,10 +119,11 @@ export function Showcase({ projects, code, texts, children }: Props) {
       aria-label={texts.label}
     >
       <div ref={stage} className={styles.stage} aria-hidden="true">
+        <LightGap open={scene !== 'loading'} />
         {scene === 'off' && (
           <Image
             className={styles.flat}
-            src={project.picture}
+            src={project.picture.small}
             alt=""
             width={1080}
             height={608}

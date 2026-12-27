@@ -5,12 +5,25 @@ uniform sampler2D uCode;
 uniform vec2 uRes, uTarget;
 uniform float uDpr, uTime, uDay, uOpen, uMix;
 uniform vec4 uOrbit; /* azimuth, elevation, distance, focal length */
-uniform vec2 uPair;
+uniform vec2 uPair, uCalm; /* both pages while fading, and how much they are held back */
+uniform float uDetail; /* mip levels the pages have on top of 1024 pixels */
 uniform float uLight[5];
 const float ASPECT = 1.7778;
 vec3 page(vec2 uv, float l){
-  vec3 a = lin(textureLod(uPages, vec3(uv, uPair.x), l).rgb);
-  return uMix<=0. ? a : mix(a, lin(textureLod(uPages, vec3(uv, uPair.y), l).rgb), uMix);
+  vec3 a = lin(textureLod(uPages, vec3(uv, uPair.x), l+uDetail).rgb);
+  return uMix<=0. ? a : mix(a, lin(textureLod(uPages, vec3(uv, uPair.y), l+uDetail).rgb), uMix);
+}
+
+/* The finished page: filtered along both directions, so that it stays sharp at an angle */
+vec3 sharpPage(vec2 uv, vec2 dx, vec2 dy){
+  vec3 a = lin(textureGrad(uPages, vec3(uv, uPair.x), dx, dy).rgb);
+  return uMix<=0. ? a : mix(a, lin(textureGrad(uPages, vec3(uv, uPair.y), dx, dy).rgb), uMix);
+}
+
+/* Where a ray meets the layer at height y */
+vec2 meet(vec3 ro, vec3 rd, float y){
+  vec3 h = ro+rd*(y-ro.y)/rd.y;
+  return vec2(h.x/ASPECT+.5, h.z+.5);
 }
 
 float lum(vec2 uv, float l){
@@ -55,6 +68,8 @@ void main(){
   vec3 ro = -forward*uOrbit.z;
   up = normalize(cross(right, forward));
   vec3 rd = normalize(forward*uOrbit.w + right*p.x - up*p.y);
+  vec3 right_ = rd+right/(uRes.y*uDpr*uOrbit.w), down = rd-up/(uRes.y*uDpr*uOrbit.w);
+  float calm = mix(uCalm.x, uCalm.y, uMix), glow = 1.;
   float gap = mix(.004, .285, uOpen);
   vec3 c = vec3(0.);
   float A = 0.;
@@ -75,9 +90,10 @@ void main(){
     float L = uLight[i];
     vec3 u2 = i<4 && uOpen>.05 ? page(clamp(uv, 0., 1.), 6.5)*.020*uOpen : vec3(0.);
     if (i==4){
-      k = page(uv, l)*mix(1.32, .98, uDay);
+      vec3 p = sharpPage(uv, (meet(ro, right_, y)-uv)*.8, (meet(ro, down, y)-uv)*.8);
+      k = mix(unfilm(p*.80), p, uDay);
       a = mix(1., .985, uOpen);
-      if (uDay>0.) k = mix(k, k*1.02, uDay);
+      glow = mix(1., .12, mask);
     }  else if (i==3){
       float e = edge(uv, max(l-.35, 0.));
       vec3 f = page(uv, 3.);
@@ -86,7 +102,7 @@ void main(){
       a = e*mix(.80, .95, uDay);
     }  else if (i==2){
       vec4 b = blocks(uv, w);
-      k = b.rgb*.50;
+      k = b.rgb*.50*calm;
       a = b.a*mix(.94, .93, uDay);
       k = mix(k, b.rgb*1.1, uDay);
     }  else if (i==1){
@@ -130,12 +146,12 @@ void main(){
       vec2 d = max(abs(uv-.5)-.34, 0.)*vec2(ASPECT, 1.);
       float f = exp(-dot(d, d)*7.);
       vec3 g = page(clamp(uv, .05, .95), 7.2);
-      vec3 night = g*f*.17*(.75+.35*fbm(h.xz*4.));
+      vec3 night = g*calm*f*.17*(.75+.35*fbm(h.xz*4.));
       vec3 day = vec3(.90)*(1.-f*.16);
       c += (1.-A)*mix(night, day, uDay);
       A = mix(A, 1., uDay);
     }  else c += (1.-A)*vec3(.90)*uDay;
   }
-  o = vec4(c, 1.);
+  o = vec4(c, glow);
 }
 `

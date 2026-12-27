@@ -1,0 +1,26 @@
+.gap {
+  position: absolute;
+  top: 28%;
+  left: var(--gap-position, 50%);
+  width: 90px;
+  height: 44%;
+  margin-left: -45px;
+  background: var(--glow-color);
+  box-shadow: 0 0 70px 4px
+    color-mix(in srgb, var(--glow-color) 60%, transparent);
+  transform: scaleX(calc(0.04 + 0.5 * var(--progress, 0)));
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.5s;
+}
+
+/* Light on light would not be seen */
+:global([data-light='on']) .gap {
+  background: var(--fg);
+  box-shadow: none;
+}
+
+.gap[data-gap='open'] {
+  opacity: 0;
+  transform: scaleX(3);
+}

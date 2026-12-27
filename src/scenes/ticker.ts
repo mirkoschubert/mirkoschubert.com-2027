@@ -1,10 +1,12 @@
-import type { Gfx, Target } from './gfx'
+import type { Gfx, ShaderSource, Target } from './gfx'
 import { approach, createSketch, mixColor } from './scene'
 import { tickerFragment } from './shaders/ticker'
 
 /** The atlas holds all texts, broken into rows of this size */
 const ATLAS_WIDTH = 4096
-const ROW_HEIGHT = 32
+const ROW_HEIGHT = 128
+/** Pixels per diode, so that the letters have smooth edges. The shader knows it too. */
+const PIXELS = 4
 const MAX_ROWS = 10
 
 export interface TickerRow {
@@ -26,6 +28,8 @@ interface Row extends TickerRow {
   current: number
   offset: number
 }
+
+export const tickerShaders: ShaderSource[] = [[tickerFragment]]
 
 /** Journalism: night desk. LED tickers around the corner of a building. */
 export function createTicker(gfx: Gfx) {
@@ -65,15 +69,17 @@ export function createTicker(gfx: Gfx) {
     setRows(given: TickerRow[], font: string) {
       const list = given.slice(0, MAX_ROWS)
       const prepare = (context: CanvasRenderingContext2D, diodes: number) => {
-        context.font = `condensed 640 ${Math.round(diodes * 1.02)}px ${font}`
-        context.letterSpacing = '1px'
+        context.font = `condensed 640 ${Math.round(diodes * 1.02 * PIXELS)}px ${font}`
+        context.letterSpacing = `${PIXELS}px`
       }
       const { context: ruler } = createSketch(1, 1)
       const lengths = list.map(({ text, diodes }) => {
         prepare(ruler, diodes)
-        return Math.ceil(ruler.measureText(text).width)
+        return Math.ceil(ruler.measureText(text).width / PIXELS)
       })
-      const parts = lengths.map((length) => Math.ceil(length / ATLAS_WIDTH))
+      const parts = lengths.map((length) =>
+        Math.ceil((length * PIXELS) / ATLAS_WIDTH)
+      )
       const total = parts.reduce((sum, count) => sum + count, 0)
       atlasHeight = Math.max(1, total) * ROW_HEIGHT
 
@@ -91,7 +97,7 @@ export function createTicker(gfx: Gfx) {
           context.fillText(
             row.text,
             -part * ATLAS_WIDTH,
-            y + Math.round(row.diodes * 0.82)
+            y + Math.round(row.diodes * 0.82 * PIXELS)
           )
           context.restore()
         }
@@ -103,7 +109,7 @@ export function createTicker(gfx: Gfx) {
           offset: i * 211
         }
       })
-      gfx.upload(atlas, canvas)
+      gfx.upload(atlas, canvas, { mono: true })
     },
 
     size(w: number, h: number) {

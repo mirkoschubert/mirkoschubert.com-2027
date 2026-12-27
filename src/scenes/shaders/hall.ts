@@ -6,7 +6,7 @@ flat in vec3 vAverage[8];
 uniform int uCount;
 uniform vec2 uRes, uRoomSize;
 uniform float uDpr, uFloor, uTime, uDay, uSway;
-uniform vec3 uEye, uZoom; /* the eye: x, height, distance */
+uniform vec3 uEye; /* x, height, distance */
 vec3 room(int i, vec2 uv, float l){
   uv = clamp(uv, vec2(.002), vec2(.998));
   vec3 c;
@@ -34,7 +34,6 @@ vec3 door(int i, vec2 q, float l, out float inside){
 
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uRes.y*uDpr-gl_FragCoord.y)/uDpr;
-  px = (px-uZoom.xy)/uZoom.z+uZoom.xy;
   vec3 c = vec3(0.);
   float Y = uFloor-px.y;
   if (Y>=0.){

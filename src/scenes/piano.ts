@@ -1,6 +1,6 @@
-import type { Gfx, Target } from './gfx'
+import type { Gfx, ShaderSource, Target } from './gfx'
 import { createSketch, mixColor } from './scene'
-import { pianoFragment } from './shaders/piano'
+import { calmFragment, pianoFragment } from './shaders/piano'
 
 type Vector = [number, number, number]
 
@@ -11,6 +11,14 @@ const KEY_LENGTH = 6.38
 const BLACK_HEIGHT = 0.5
 /** Frames after which the picture counts as finished */
 const SETTLED_AFTER = 70
+
+/** Frames that still count while only keys move, and while everything does */
+const MEMORY_KEYS = 14
+const MEMORY_ALL = 5
+/** Distances the filter against grain looks at, in pixels */
+const CALM_STEPS = [1, 2, 4]
+
+export const pianoShaders: ShaderSource[] = [[pianoFragment], [calmFragment]]
 
 const normalize = (v: Vector): Vector => {
   const length = Math.hypot(...v)
@@ -29,6 +37,7 @@ const cross = (a: Vector, b: Vector): Vector => [
  */
 export function createPiano(gfx: Gfx) {
   const program = gfx.createProgram(pianoFragment)
+  const calm = gfx.createProgram(calmFragment)
   const lettering = gfx.createTexture([0, 0, 0, 255])
   const keys = new Float32Array(KEYS)
   const keyGoals = new Float32Array(KEYS)
@@ -40,6 +49,8 @@ export function createPiano(gfx: Gfx) {
   let gathered = 0
   let previous: Target | undefined
   let next: Target | undefined
+  /** One target for every distance of the filter */
+  let calmed: Target[] = []
 
   const state = {
     eye: [10.2, 7.4, 14.2] as Vector,
@@ -164,6 +175,7 @@ export function createPiano(gfx: Gfx) {
     step(seconds: number) {
       time += seconds
       let unrest = 0
+      let keysMove = false
       for (let i = 0; i < KEYS; i++) {
         const goal = keyGoals[i] ?? 0
         const now = keys[i] ?? 0
@@ -172,7 +184,7 @@ export function createPiano(gfx: Gfx) {
         // Down faster than up
         const moved = now + way * (1 - Math.exp(-seconds * (way > 0 ? 42 : 20)))
         keys[i] = Math.abs(goal - moved) < 0.004 ? goal : moved
-        unrest += Math.abs(way)
+        keysMove = true
       }
 
       const share = 1 - Math.exp(-seconds * 3.2)
@@ -199,7 +211,8 @@ export function createPiano(gfx: Gfx) {
       if (Math.abs(dayWay) > 0.004) unrest += 1
 
       // While something moves, older frames may only count a little
-      if (unrest > 0.0015) gathered = Math.min(gathered, 5)
+      if (unrest > 0.0015) gathered = Math.min(gathered, MEMORY_ALL)
+      else if (keysMove) gathered = Math.min(gathered, MEMORY_KEYS)
     },
 
     draw(target?: Target) {
@@ -208,8 +221,16 @@ export function createPiano(gfx: Gfx) {
       if (!previous || !next || previous.width !== w || previous.height !== h) {
         previous?.dispose()
         next?.dispose()
-        previous = gfx.createTarget(w, h, { float: true, mipmaps: true })
-        next = gfx.createTarget(w, h, { float: true, mipmaps: true })
+        calmed.forEach((target) => target.dispose())
+        previous = gfx.createTarget(w, h, { float: true })
+        next = gfx.createTarget(w, h, { float: true })
+        // Only the last one is seen by post processing, which needs smaller versions
+        calmed = CALM_STEPS.map((_, i) =>
+          gfx.createTarget(w, h, {
+            float: true,
+            mipmaps: i === CALM_STEPS.length - 1
+          })
+        )
         gathered = 0
       }
       const { eye, forward, right, up } = camera()
@@ -256,7 +277,25 @@ export function createPiano(gfx: Gfx) {
       next = previous
       previous = drawn
 
-      gfx.postProcess(drawn, target, {
+      // The more frames there are, the less has to be smoothed over
+      let smoothed = drawn
+      for (const [i, distance] of CALM_STEPS.entries()) {
+        const into = calmed[i]
+        if (!into) break
+        gfx.drawTo(into)
+        calm
+          .use()
+          .set({
+            uSource: smoothed,
+            uStep: distance,
+            uLast: i === CALM_STEPS.length - 1 ? 1 : 0,
+            uStrength: 0.01 + 0.14 / Math.sqrt(gathered)
+          })
+          .draw()
+        smoothed = into
+      }
+
+      gfx.postProcess(smoothed, target, {
         glow: state.glow * (1 - state.day),
         time,
         exposure: state.exposure,

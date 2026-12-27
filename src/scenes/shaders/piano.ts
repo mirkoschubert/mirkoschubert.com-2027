@@ -23,10 +23,18 @@ uvec3 pcg(uvec3 v){
   return v;
 }
 
+/* Steps for eleven draws, broken parts of square roots of primes. Every pixel starts somewhere
+   else and then walks evenly through all directions, which calms down far sooner than chance. */
+const vec3 STEPS[11] = vec3[11](vec3(.41421356, .73205081, .23606798), vec3(.64575131, .31662479,
+  .60555128), vec3(.12310563, .35889894, .79583152), vec3(.38516481, .56776436, .08276253),
+  vec3(.40312424, .55743852, .85565460), vec3(.28010989, .68114575, .81024968), vec3(.18535277,
+  .42614977, .54400375), vec3(.88819442, .11043358, .43398113), vec3(.84885780, .04987562,
+  .14889157), vec3(.34408043, .44030651, .63014581), vec3(.26942767, .44552314, .70469991));
 int draws = 0;
 vec3 random3(){
-  draws++;
-  return vec3(pcg(uvec3(uvec2(gl_FragCoord.xy), uint(uFrame*17+draws))))/4294967295.;
+  int k = min(draws++, 10);
+  vec3 start = vec3(pcg(uvec3(uvec2(gl_FragCoord.xy), uint(k))))/4294967295.;
+  return fract(start+float(uFrame&4095)*STEPS[k]);
 }
 
 float pressed(int k){
@@ -250,17 +258,27 @@ vec3 scatter(vec3 n, vec3 z){
   return normalize(t*cos(a)*r + b*sin(a)*r + n*sqrt(max(0., 1.-z.y)));
 }
 
-/* Direct light from one of the two softboxes, picked at random */
-vec3 directLight(vec3 p, vec3 n){
-  vec3 z = random3();
-  bool a = z.x<.5;
+/* Direct light from one of the two softboxes */
+vec3 softbox(bool a, vec3 z, vec3 p, vec3 n){
   vec3 m = a ? uLightA : uLightB, l = m+vec3((z.y-.5)*(a?11.:9.), 0., (z.z-.5)*2.6)-p;
   float d2 = dot(l, l), d = sqrt(d2);
   l /= d;
   float c = max(dot(n, l), 0.);
   if (c<=0. || l.y<=0.) return vec3(0.);
   if (blocked(p+n*.004, l, d)) return vec3(0.);
-  return (a?uColorA:uColorB)*mix(1., .42, uDay)*2.*c*l.y*260./d2;
+  return (a?uColorA:uColorB)*mix(1., .42, uDay)*c*l.y*260./d2;
+}
+
+/* One of them picked at random, good enough for reflections */
+vec3 directLight(vec3 p, vec3 n){
+  vec3 z = random3();
+  return softbox(z.x<.5, z, p, n)*2.;
+}
+
+/* Both, for everything seen directly */
+vec3 bothLights(vec3 p, vec3 n){
+  vec3 z = random3();
+  return softbox(true, z, p, n)+softbox(false, z.yzx, p, n);
 }
 
 vec3 surroundings(vec3 p, vec3 r){
@@ -382,7 +400,7 @@ void main(){
           a = mix(a, vec3(.80, .795, .78), uDay);
           f0 = .085;
         }
-        vec3 e = directLight(q, n);
+        vec3 e = bothLights(q, n);
         vec3 d = scatter(n, random3());
         float o = blocked(q+n*.004, d, 5.) ? 0. : 1.;
         e += mix(vec3(.018, .017, .017), vec3(.80, .805, .81), uDay)*o;
@@ -392,7 +410,40 @@ void main(){
     }
   }
   c = min(c, vec3(12.));
-  vec3 previous = texelFetch(uPrevious, ivec2(gl_FragCoord.xy), 0).rgb;
-  o = vec4(mix(previous, c, uAlpha), 1.);
+  /* Tells the filter what belongs together: the kind of surface, which way it faces, which key */
+  float surface = t<1e8 ? float(kind)+n.y*.45+(kind<5 ? .3*mod(floor(ro.x+rd.x*t), 2.) : 0.) : 0.;
+  vec4 previous = texelFetch(uPrevious, ivec2(gl_FragCoord.xy), 0);
+  o = mix(previous, vec4(c, surface), uAlpha);
+}
+`
+
+/**
+ * Takes the grain out of a picture that has only gathered a few frames. Averages
+ * neighbours that lie on the same surface and are about as bright.
+ */
+export const calmFragment = `
+uniform sampler2D uSource;
+uniform float uStep, uStrength, uLast;
+float tone(vec3 c){
+  float l = dot(c, vec3(.3, .59, .11));
+  return sqrt(l/(1.+l));
+}
+
+void main(){
+  ivec2 p = ivec2(gl_FragCoord.xy), last = textureSize(uSource, 0)-1;
+  vec4 middle = texelFetch(uSource, p, 0);
+  float own = tone(middle.rgb);
+  vec3 sum = middle.rgb;
+  float weights = 1.;
+  for (int y=-2;y<=2;y++) for (int x=-2;x<=2;x++){
+    if (x==0 && y==0) continue;
+    vec4 c = texelFetch(uSource, clamp(p+ivec2(x, y)*int(uStep), ivec2(0), last), 0);
+    float surface = abs(c.a-middle.a)*9., light = (tone(c.rgb)-own)/uStrength;
+    float w = exp(-float(x*x+y*y)*.28-surface*surface-light*light);
+    sum += c.rgb*w;
+    weights += w;
+  }
+  /* Post processing reads the alpha channel as the share in the glow */
+  o = vec4(sum/weights, uLast>.5 ? 1. : middle.a);
 }
 `

@@ -9,26 +9,24 @@ uniform int uCount;
 uniform vec4 uCamera; /* x, y, z, focal length */
 uniform vec2 uBend, uTarget;
 uniform vec3 uColor;
+/* The atlas holds 4 by 4 pixels for every diode, in rows of 1024 diodes */
 vec2 at(int k, float x, float y){
   vec4 b = uRow[k];
   x = mod(x+b.w, uRowLook[k].x);
-  return vec2(mod(x, 4096.)/uAtlasSize.x, ((b.z+floor(x/4096.))*32.+clamp(y, .5,
-    uRowLook[k].z-.5))/uAtlasSize.y);
+  float line = b.z+floor(x/1024.);
+  return vec2(mod(x, 1024.)*4., line*128.+clamp(y, .5, uRowLook[k].z-.5)*4.)/uAtlasSize;
 }
 
+/* Smooth letters behind a fine grid. px is the size of a diode in pixels. */
 float led(int k, vec2 q, float px){
-  vec4 b = uRow[k];
-  vec2 z = floor(q), f = fract(q)-.5;
-  float x = mod(z.x+floor(b.w), uRowLook[k].x);
-  float a = texelFetch(uAtlas, ivec2(int(mod(x, 4096.)), int(b.z+floor(x/4096.))*32+int(z.y)),
-    0).r;
-  float av = textureLod(uAtlas, at(k, q.x, q.y), clamp(log2(1.3/max(px, .02)), 0., 5.)).r;
-  float aa = .6/max(px, .6);
-  return mix(av*.80, a*smoothstep(.42+aa, .42-aa, length(f))*1.7, smoothstep(2.4, 5., px));
+  float a = textureLod(uAtlas, at(k, q.x, q.y), clamp(log2(4./max(px, .02))-.25, 0., 7.)).r;
+  float bulb = smoothstep(.62, .30, length(fract(q)-.5));
+  /* Squared, because the light is linear here: otherwise every soft edge turns white */
+  return a*a*mix(1., .45+.75*bulb, smoothstep(4., 9., px)*.8);
 }
 
 float density(int k, float x, float l){
-  return textureLod(uAtlas, at(k, x, uRowLook[k].z*.5), l).r;
+  return textureLod(uAtlas, at(k, x, uRowLook[k].z*.5), l+2.).r;
 }
 
 float wall(vec3 ro, vec3 rd, out float s, out vec3 n){
@@ -71,7 +69,7 @@ void main(){
         float pe = e*pxw*mix(cw, 1., .35);
         float a = led(k, q, pe);
         float bulb = smoothstep(.44, .34, length(fract(q)-.5));
-        c += uColor*uRowLook[k].y*a*2.1;
+        c += uColor*uRowLook[k].y*a*1.6;
         c += vec3(.0105, .0110, .0125)*mix(.6, .25+bulb, smoothstep(2.2, 4.5, pe));
         c += uColor*uRowLook[k].y*density(k, q.x, 3.4)*.05;
         inside = true;
@@ -119,7 +117,7 @@ void main(){
         float sg = sig*(.35+t2*.30);
         float prof = smoothstep(-sg, sg, y-m+br)*(1.-smoothstep(-sg, sg, y-m-br));
         float d = mix(density(k, s2/e, 3.8), textureLod(uAtlas, at(k, s2/e, (b.x+b.y-y)/e),
-          1.5+sig*5.).r, puddle*.85);
+          3.5+sig*5.).r, puddle*.85);
         sp += d*prof*uRowLook[k].y;
       }
       c += uColor*sp*fres*mix(.42, 1.35, puddle)*(.75+.5*grain*(1.-puddle));
@@ -150,8 +148,7 @@ void main(){
         if (dy<=0.){
           vec2 q = vec2(s/e, (b.x+b.y-y)/e);
           float a = led(k, q, min(e*pxw*mix(cw, 1., .35), 2.2));
-          w = mix(vec3(.955, .955, .95)*mix(1., so, .25), vec3(.020, .020, .024), clamp(a*1.45,
-            0., 1.));
+          w = mix(vec3(.955, .955, .95)*mix(1., so, .25), vec3(.020, .020, .024), sqrt(a));
         }  else w *= 1.-.16*exp(-dy*60.)*step(y, b.x);
       }
       g = mix(w, g, 1.-exp(-t*.012));

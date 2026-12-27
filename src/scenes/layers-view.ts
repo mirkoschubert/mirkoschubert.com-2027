@@ -1,6 +1,12 @@
-import { createLayers, LAYER_COUNT } from './layers'
+import { createLayers, LAYER_COUNT, layersShaders } from './layers'
 import { watchLight } from './light'
-import { configure, fontFamily, loadFonts, loadImage } from './scene'
+import {
+  configure,
+  createProgress,
+  fontFamily,
+  loadFonts,
+  loadImage
+} from './scene'
 import { createStage } from './stage'
 
 /** Milliseconds: wait before taking apart, closing, and time for the new page */
@@ -14,6 +20,12 @@ const LABEL_MARGIN = 44
 const NEAREST = 3.55
 const FARTHEST = 7
 
+/** The same picture for phones and for large screens */
+export interface Picture {
+  small: string
+  large: string
+}
+
 export interface Label {
   text: HTMLElement
   line: SVGPathElement
@@ -22,12 +34,16 @@ export interface Label {
 interface Options {
   canvas: HTMLCanvasElement
   /** Pictures of the finished pages */
-  pages: string[]
+  pages: Picture[]
   /** Source code for the lowest layer */
   code: string
   /** Names of the layers, from the bottom to the top */
   labels: Label[]
+  /** Reports how much is ready, from 0 to 1 */
+  onProgress(share: number): void
   onLost(): void
+  /** Stops the start if the page is gone before it is done */
+  signal: AbortSignal
 }
 
 export type LayersView = Awaited<ReturnType<typeof openLayers>>
@@ -38,23 +54,34 @@ export async function openLayers({
   pages,
   code,
   labels,
-  onLost
+  onProgress,
+  onLost,
+  signal
 }: Options) {
   const font = fontFamily('--font-roboto-mono')
-  const [images] = await Promise.all([
-    Promise.all(pages.map(loadImage)),
-    loadFonts(`500 19px ${font}`)
-  ])
   const stage = createStage(canvas)
+  const detail = stage.phone ? 1 : 2
+  const load = ({ small, large }: Picture) =>
+    loadImage(stage.phone ? small : large)
   let apart = true
   let highlighted: number | undefined
   let time = 0
   let timer: ReturnType<typeof setTimeout> | undefined
 
   try {
+    // Post processing, first page and font come on top
+    const done = createProgress(layersShaders.length + 3, onProgress)
+    const [first] = await Promise.all([
+      pages[0] && load(pages[0]).finally(done),
+      loadFonts(`500 19px ${font}`).finally(done),
+      stage.gfx.warmUp(layersShaders, done)
+    ])
+    signal.throwIfAborted()
+
     const scene = createLayers(stage.gfx)
     const { state } = scene
-    scene.setPages(images)
+    scene.preparePages(pages.length, detail)
+    if (first) scene.setPage(0, first)
     scene.setCode(code, font)
     scene.show(0, true)
 
@@ -144,10 +171,28 @@ export async function openLayers({
       lost: onLost
     })
 
+    // The other pages follow while the first one can already be seen
+    const ready = new Set([0])
+    let wanted = 0
+    const arrival = pages.map(async (picture, i) => {
+      if (i === 0) return
+      const image = await load(picture)
+      if (signal.aborted) return
+      scene.setPage(i, image)
+      ready.add(i)
+    })
+    arrival.forEach((page) => page.catch(() => undefined))
+
     return {
       /** Closes the stack, changes the page and opens it again */
-      show(index: number) {
+      async show(index: number) {
+        wanted = index
         clearTimeout(timer)
+        if (!ready.has(index)) {
+          // Without its picture the old page stays
+          await arrival[index]?.catch(() => undefined)
+          if (!ready.has(index) || wanted !== index || signal.aborted) return
+        }
         if (stage.still) {
           scene.show(index, true)
           stage.wake()

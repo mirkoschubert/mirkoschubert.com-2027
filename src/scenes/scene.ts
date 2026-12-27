@@ -11,6 +11,18 @@ export interface Scene {
   readonly settled?: boolean
 }
 
+/** Lets the browser draw and answer the visitor before the next piece of work */
+export const nextFrame = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve))
+  })
+
+/** Counts finished steps and reports the share of all */
+export function createProgress(steps: number, report: (share: number) => void) {
+  let finished = 0
+  return () => report(Math.min(1, ++finished / steps))
+}
+
 /** Changes some settings of a scene */
 export const configure = <State extends object>(
   state: State,

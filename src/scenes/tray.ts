@@ -1,4 +1,4 @@
-import type { Gfx, Target } from './gfx'
+import type { Gfx, ShaderSource, Target } from './gfx'
 import { approach, mixColor } from './scene'
 import { trayFragment, waterFragment } from './shaders/tray'
 
@@ -7,6 +7,8 @@ type Rect = [number, number, number, number]
 
 /** Pixels per cell of the water surface */
 const CELL = 4.6
+
+export const trayShaders: ShaderSource[] = [[waterFragment], [trayFragment]]
 
 /**
  * Photography: a developing tray from above. The wave equation runs on the GPU,

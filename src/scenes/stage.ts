@@ -4,7 +4,9 @@ const PHONE = 860
 /** Untouched, a scene runs this long. Any movement on the page keeps it going for longer. */
 const FIRST_RUN = 10_000
 const AFTER_MOVEMENT = 45_000
-const MAX_RATIO = 1.75
+/** Small canvases may be as sharp as the screen, large ones have to stay affordable */
+const MAX_PIXELS = 4_000_000
+const MAX_RATIO = 2.5
 const MIN_QUALITY = 0.6
 
 export interface StageHandlers {
@@ -53,7 +55,12 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     if (!handlers || !canvas.clientWidth || !canvas.clientHeight) return
     width = canvas.clientWidth
     height = canvas.clientHeight
-    const ratio = Math.min(devicePixelRatio || 1, MAX_RATIO) * quality
+    const ratio =
+      Math.min(
+        devicePixelRatio || 1,
+        MAX_RATIO,
+        Math.sqrt(MAX_PIXELS / (width * height))
+      ) * quality
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)
     handlers.size(width, height, ratio)

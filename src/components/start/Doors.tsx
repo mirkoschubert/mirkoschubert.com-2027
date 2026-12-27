@@ -59,7 +59,7 @@ export async function Doors() {
         }
       })}
       sources={{
-        pages: showcase.slice(0, 2).map(({ picture }) => picture),
+        pages: showcase.slice(0, 2).map(({ picture }) => picture.small),
         photo: behind.photo?.asset
           ? sceneImage(behind.photo, PHOTO_WIDTH)
           : undefined,

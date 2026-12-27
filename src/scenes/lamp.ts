@@ -1,6 +1,8 @@
-import type { Gfx, Target } from './gfx'
+import type { Gfx, ShaderSource, Target } from './gfx'
 import { approach, createSketch, mixColor } from './scene'
 import { blurFragment, lampFragment } from './shaders/lamp'
+
+export const lampShaders: ShaderSource[] = [[blurFragment], [lampFragment]]
 
 /**
  * Writing: letters embossed in paper, only a reading lamp makes them visible.
@@ -59,7 +61,7 @@ export function createLamp(gfx: Gfx) {
       context.scale(k, k)
       write(context)
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
-      gfx.upload(letters, canvas)
+      gfx.upload(letters, canvas, { mono: true })
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
 
       const half = Math.min(k, 1.5) / 1.5

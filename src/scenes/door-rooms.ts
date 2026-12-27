@@ -1,12 +1,12 @@
-import { createScope, type Gfx, type Target } from './gfx'
-import { createLamp } from './lamp'
-import { createLayers } from './layers'
+import { createScope, type Gfx, type ShaderSource, type Target } from './gfx'
+import { createLamp, lampShaders } from './lamp'
+import { createLayers, layersShaders } from './layers'
 import { readNotes } from './notes'
-import { createPiano } from './piano'
+import { createPiano, pianoShaders } from './piano'
 import { configure, fontFamily, type Scene, wrapText } from './scene'
 import { blankFragment } from './shaders/hall'
-import { createTicker } from './ticker'
-import { createTray } from './tray'
+import { createTicker, tickerShaders } from './ticker'
+import { createTray, trayShaders } from './tray'
 
 /** What the rooms behind the doors show. Whatever is missing leaves its room blank. */
 export interface DoorContent {
@@ -61,7 +61,8 @@ const builders: Record<string, (setup: Setup) => RunningScene | undefined> = {
       top: 0,
       glow: 0.5
     })
-    scene.setPages(content.pages)
+    scene.preparePages(content.pages.length)
+    content.pages.forEach((page, i) => scene.setPage(i, page))
     scene.setCode(content.code, fontFamily('--font-roboto-mono'))
     let time = 0
     return {
@@ -223,6 +224,16 @@ const builders: Record<string, (setup: Setup) => RunningScene | undefined> = {
     return scene
   }
 }
+
+/** Everything the rooms need compiled */
+export const doorShaders: ShaderSource[] = [
+  ...layersShaders,
+  ...pianoShaders,
+  ...trayShaders,
+  ...lampShaders,
+  ...tickerShaders,
+  [blankFragment]
+]
 
 /** A room without a scene of its own, or without anything to show in it */
 function createBlank(gfx: Gfx): RunningScene {

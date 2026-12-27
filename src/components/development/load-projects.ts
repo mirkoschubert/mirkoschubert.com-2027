@@ -20,7 +20,6 @@ const showcased = [
   'microsensorcorp.de',
   'lase.de'
 ]
-const PICTURE_WIDTH = 1080
 
 /** All projects, prepared for the list in the browser */
 export async function loadProjects() {
@@ -80,7 +79,10 @@ export async function loadShowcase() {
       {
         name,
         summary: localize(project.summary, locale),
-        picture: sceneImage(project.cover, PICTURE_WIDTH)
+        picture: {
+          small: sceneImage(project.cover, 1080),
+          large: sceneImage(project.cover, 1920)
+        }
       }
     ]
   })

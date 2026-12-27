@@ -1,3 +1,4 @@
+import { nextFrame } from './scene'
 import { common, post } from './shaders/common'
 
 /** Texture to draw into */
@@ -13,8 +14,13 @@ export interface Target {
 /** Pile of pictures of the same size */
 export interface ImageStack {
   texture: WebGLTexture
+  /** Fills one picture. Call finish() once all pictures at hand are in. */
   put(index: number, source: TexImageSource): void
+  finish(): void
 }
+
+/** Fragment shader, and vertex shader if it has one of its own */
+export type ShaderSource = readonly [fragment: string, vertex?: string]
 
 export type Uniform =
   number | readonly number[] | Float32Array | WebGLTexture | Target | ImageStack
@@ -74,6 +80,10 @@ export function createGfx(canvas: HTMLCanvasElement) {
   gl.getExtension('OES_texture_float_linear')
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
   const noVertices = gl.createVertexArray()
+  const parallel = gl.getExtension('KHR_parallel_shader_compile') as {
+    COMPLETION_STATUS_KHR: GLenum
+  } | null
+  const anisotropic = gl.getExtension('EXT_texture_filter_anisotropic')
 
   function compile(type: GLenum, source: string) {
     const shader = gl.createShader(type)
@@ -87,12 +97,21 @@ export function createGfx(canvas: HTMLCanvasElement) {
   /** Compiles a shader once, however many scenes use it */
   function createProgram(fragment: string, vertex = ''): Program {
     const key = vertex + fragment
-    const program = programs.get(key) ?? link(fragment, vertex)
+    const program = programs.get(key) ?? finish(begin(fragment, vertex))
     programs.set(key, program)
     return program
   }
 
-  function link(fragment: string, vertex: string): Program {
+  interface Pending {
+    program: WebGLProgram
+    shaders: WebGLShader[]
+  }
+  const pending = new Map<string, Pending>()
+  /** Hands a program to the driver without waiting for it */
+  function begin(fragment: string, vertex: string): Pending {
+    const key = vertex + fragment
+    const started = pending.get(key)
+    if (started) return started
     const program = gl.createProgram()
     const shaders = [
       compile(gl.VERTEX_SHADER, vertex ? head + vertex : fullScreen),
@@ -100,6 +119,36 @@ export function createGfx(canvas: HTMLCanvasElement) {
     ]
     shaders.forEach((shader) => gl.attachShader(program, shader))
     gl.linkProgram(program)
+    const entry = { program, shaders }
+    pending.set(key, entry)
+    return entry
+  }
+
+  /**
+   * Compiles all shaders side by side while the page stays responsive. Asking for
+   * the result of a single one would block until it is done.
+   */
+  async function warmUp(sources: ShaderSource[], onDone: () => void) {
+    const open = new Set(
+      [[post] as const, ...sources].map(([fragment, vertex = '']) =>
+        begin(fragment, vertex)
+      )
+    )
+    while (open.size) {
+      await nextFrame()
+      for (const entry of open) {
+        const done =
+          !parallel ||
+          gl.isContextLost() ||
+          gl.getProgramParameter(entry.program, parallel.COMPLETION_STATUS_KHR)
+        if (!done) continue
+        open.delete(entry)
+        onDone()
+      }
+    }
+  }
+
+  function finish({ program, shaders }: Pending): Program {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       const logs = shaders.map((shader) => gl.getShaderInfoLog(shader))
       throw new Error(
@@ -188,6 +237,19 @@ export function createGfx(canvas: HTMLCanvasElement) {
     gl.texParameteri(type, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   }
 
+  /** Keeps a texture sharp on surfaces that are seen at an angle */
+  function sharpenAtAngles(type: GLenum) {
+    if (!anisotropic) return
+    const most = gl.getParameter(
+      anisotropic.MAX_TEXTURE_MAX_ANISOTROPY_EXT
+    ) as number
+    gl.texParameterf(
+      type,
+      anisotropic.TEXTURE_MAX_ANISOTROPY_EXT,
+      Math.min(8, most)
+    )
+  }
+
   /** Texture of a single colour, until a picture arrives */
   function createTexture(color: readonly number[] = [0, 0, 0, 0]) {
     const texture = gl.createTexture()
@@ -207,11 +269,24 @@ export function createGfx(canvas: HTMLCanvasElement) {
     return texture
   }
 
-  function upload(texture: WebGLTexture, source: TexImageSource) {
+  /** "mono" keeps one channel only, for letters. That takes a quarter of the memory. */
+  function upload(
+    texture: WebGLTexture,
+    source: TexImageSource,
+    { mono = false } = {}
+  ) {
     gl.bindTexture(gl.TEXTURE_2D, texture)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      mono ? gl.R8 : gl.RGBA,
+      mono ? gl.RED : gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      source
+    )
     gl.generateMipmap(gl.TEXTURE_2D)
     filtering(gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE)
+    sharpenAtAngles(gl.TEXTURE_2D)
   }
 
   function createStack(
@@ -225,6 +300,7 @@ export function createGfx(canvas: HTMLCanvasElement) {
     gl.bindTexture(type, texture)
     gl.texStorage3D(type, levels, gl.RGBA8, width, height, count)
     filtering(gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE, type)
+    sharpenAtAngles(type)
     return {
       texture,
       put(index, source) {
@@ -242,6 +318,9 @@ export function createGfx(canvas: HTMLCanvasElement) {
           gl.UNSIGNED_BYTE,
           source
         )
+      },
+      finish() {
+        gl.bindTexture(type, texture)
         gl.generateMipmap(type)
       }
     }
@@ -332,7 +411,8 @@ export function createGfx(canvas: HTMLCanvasElement) {
         uScene: scene,
         uSize: [target?.width ?? canvas.width, target?.height ?? canvas.height],
         uGlow: options.glow ?? 0.5,
-        uGrain: options.grain ?? 0.012,
+        // Behind a door the hall adds its own, twice would be noise
+        uGrain: target ? 0 : (options.grain ?? 0.012),
         uTime: options.time ?? 0,
         uExposure: options.exposure ?? 1,
         uBottom: options.bottom ?? 1,
@@ -346,6 +426,7 @@ export function createGfx(canvas: HTMLCanvasElement) {
   return {
     gl,
     canvas,
+    warmUp,
     createProgram,
     createTexture,
     upload,

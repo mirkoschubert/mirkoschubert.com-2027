@@ -1,15 +1,20 @@
-import { createDoorRoom, type DoorRoom } from './door-rooms'
-import { createHall, type Door, MAX_DOORS } from './hall'
+import { createDoorRoom, doorShaders, type DoorRoom } from './door-rooms'
+import { createHall, type Door, hallShaders, MAX_DOORS } from './hall'
 import { latestTrack } from './latest-track'
 import { watchLight } from './light'
-import { approach, fontFamily, loadFonts, loadImage, smooth } from './scene'
+import {
+  approach,
+  createProgress,
+  fontFamily,
+  loadFonts,
+  loadImage,
+  nextFrame
+} from './scene'
 import { createStage } from './stage'
 
 const OPEN_WIDTH = 2.3
 const NARROW_WIDTH = 0.77
 const MAX_ROOM_RATIO = 1.5
-/** Seconds the way through a door takes */
-const ENTER_TIME = 0.75
 /** Gap between two doors on the phone, in pixels */
 const PHONE_GAP = 18
 const TAP_DISTANCE = 6
@@ -30,8 +35,12 @@ interface Options {
   /** The links below the doors, moved along with them */
   links: HTMLElement[]
   sources: HallSources
+  /** Reports how much is ready, from 0 to 1 */
+  onProgress(share: number): void
   /** The browser took the graphics away */
   onLost(): void
+  /** Stops the start if the page is gone before it is done */
+  signal: AbortSignal
 }
 
 export type HallView = Awaited<ReturnType<typeof openHall>>
@@ -42,47 +51,54 @@ export async function openHall({
   rooms: names,
   links,
   sources,
-  onLost
+  onProgress,
+  onLost,
+  signal
 }: Options) {
-  // A picture that does not load leaves its room blank, the others still open
-  const picture = (url: string) => loadImage(url).catch(() => undefined)
-  const [pages, photo] = await Promise.all([
-    Promise.all(sources.pages.map(picture)),
-    sources.photo ? picture(sources.photo) : undefined,
-    loadFonts(
-      `500 76px ${fontFamily('--font-literata')}`,
-      `500 19px ${fontFamily('--font-roboto-mono')}`,
-      `condensed 640 24px ${fontFamily('--font-roboto-flex')}`
-    )
-  ])
-  const content = {
-    ...sources,
-    pages: pages.filter((page) => page !== undefined),
-    photo,
-    notes: latestTrack
-  }
-  const stage = createStage(canvas)
   const count = Math.min(names.length, MAX_DOORS)
-  const doors = Array.from({ length: count }, () => ({
-    share: 1,
-    speed: 0,
-    brightness: 1
-  }))
-  const middle = Math.floor((count - 1) / 2)
-  let rooms: DoorRoom[] = []
-  let builtFor: [number, number] = [0, 0]
-  let rebuild: ReturnType<typeof setTimeout> | undefined
-  let open: number | undefined
-  let entering: number | undefined
-  let way = 0
-  let frame = 0
-  // Phone: which door is in the middle
-  let position = middle
-  let positionGoal = middle
-  let swipe: { startX: number; x: number; from: number } | undefined
+  const stage = createStage(canvas)
+  const shaders = [...hallShaders, ...doorShaders]
+  // Post processing comes on top, and all pictures and fonts count as two steps
+  const done = createProgress(shaders.length + 1 + 2 + count, onProgress)
 
   // From here on something can fail, then the context must not stay behind
   try {
+    // A picture that does not load leaves its room blank, the others still open
+    const picture = (url: string) => loadImage(url).catch(() => undefined)
+    const [pages, photo] = await Promise.all([
+      Promise.all(sources.pages.map(picture)),
+      sources.photo ? picture(sources.photo).finally(done) : done(),
+      loadFonts(
+        `500 76px ${fontFamily('--font-literata')}`,
+        `500 19px ${fontFamily('--font-roboto-mono')}`,
+        `condensed 640 24px ${fontFamily('--font-roboto-flex')}`
+      ).finally(done),
+      stage.gfx.warmUp(shaders, done)
+    ])
+    signal.throwIfAborted()
+    const content = {
+      ...sources,
+      pages: pages.filter((page) => page !== undefined),
+      photo: photo ?? undefined,
+      notes: latestTrack
+    }
+
+    const doors = Array.from({ length: count }, () => ({
+      share: 1,
+      speed: 0,
+      brightness: 1
+    }))
+    const middle = Math.floor((count - 1) / 2)
+    let rooms: DoorRoom[] = []
+    let builtFor: [number, number] = [0, 0]
+    let rebuild: ReturnType<typeof setTimeout> | undefined
+    let open: number | undefined
+    let frame = 0
+    // Phone: which door is in the middle
+    let position = middle
+    let positionGoal = middle
+    let swipe: { startX: number; x: number; from: number } | undefined
+
     const hall = createHall(stage.gfx)
     const stopLight = watchLight((day) => {
       hall.state.dayGoal = day
@@ -117,24 +133,29 @@ export async function openHall({
       return [width, floor - top]
     }
 
-    function buildRooms() {
+    /** Builds the rooms one after the other, with a pause for the page in between */
+    async function buildRooms(onBuilt?: () => void) {
       const [width, height] = roomSize()
-      rooms.forEach((room) => room.dispose())
-      rooms = names.slice(0, count).map((name) =>
-        createDoorRoom(name, {
+      builtFor = [width, height]
+      const built: DoorRoom[] = []
+      for (const name of names.slice(0, count)) {
+        await nextFrame()
+        if (signal.aborted) return
+        const room = createDoorRoom(name, {
           gfx: stage.gfx,
           width,
           height,
           ratio: Math.min(devicePixelRatio || 1, MAX_ROOM_RATIO),
           content
         })
-      )
-      rooms.forEach((room) => {
         // Let everything settle before anybody sees it
         for (let i = 0; i < 14; i++) room.step(0.05)
         room.render()
-      })
-      builtFor = [width, height]
+        built.push(room)
+        onBuilt?.()
+      }
+      rooms.forEach((room) => room.dispose())
+      rooms = built
       hall.setRooms(rooms.map(({ target }) => target))
     }
 
@@ -162,23 +183,6 @@ export async function openHall({
       })
     }
 
-    /** Moves the picture towards the door and through it */
-    function zoomInto(door: Door): [number, number, number] {
-      const { width, height } = stage
-      const { floor } = hall.state
-      const x = (door.left + door.right) / 2
-      const y = (floor + door.top) / 2
-      const full =
-        Math.max(
-          width / (door.right - door.left),
-          height / (floor - door.top)
-        ) * 1.35
-      const progress = smooth(way)
-      const scale = 1 + (full - 1) * progress
-      const shift = progress / Math.max(scale - 1, 0.0001)
-      return [x + (x - width / 2) * shift, y + (y - height / 2) * shift, scale]
-    }
-
     stage.start({
       size(width, height) {
         const { floor } = layout()
@@ -187,15 +191,14 @@ export async function openHall({
         const [roomWidth, roomHeight] = roomSize()
         hall.state.roomSize = [roomWidth, roomHeight]
         clearTimeout(rebuild)
-        if (!rooms.length) buildRooms()
-        else if (
-          Math.abs(roomWidth - builtFor[0]) > 60 ||
-          Math.abs(roomHeight - builtFor[1]) > 40
+        if (
+          rooms.length &&
+          (Math.abs(roomWidth - builtFor[0]) > 60 ||
+            Math.abs(roomHeight - builtFor[1]) > 40)
         ) {
           // Until then the old pictures are stretched, that is hardly visible
           rebuild = setTimeout(() => {
-            buildRooms()
-            stage.wake()
+            void buildRooms().then(stage.wake)
           }, 250)
         }
       },
@@ -218,10 +221,6 @@ export async function openHall({
         position = still
           ? positionGoal
           : approach(position, positionGoal, seconds, 9)
-        if (entering !== undefined) {
-          way = Math.min(1, way + seconds / ENTER_TIME)
-        }
-
         frame++
         rooms.forEach((room, i) => {
           if (still) {
@@ -239,9 +238,8 @@ export async function openHall({
       unfinished: () => rooms.some(({ settled }) => settled === false),
 
       draw() {
+        if (!rooms.length) return
         const placed = place()
-        const entered = entering === undefined ? undefined : placed[entering]
-        hall.state.zoom = entered ? zoomInto(entered) : [0, 0, 1]
         hall.draw(placed)
         links.forEach((link, i) => {
           const door = placed[i]
@@ -256,23 +254,16 @@ export async function openHall({
 
       lost: onLost
     })
+    await buildRooms(done)
+    signal.throwIfAborted()
+    stage.wake()
 
     return {
       /** Opens a door, or closes all of them again */
       open(index?: number) {
-        if (entering !== undefined) return
         if (!stage.phone) open = index
         else if (index !== undefined) positionGoal = index
         stage.wake()
-      },
-
-      /** Starts the way through a door. Returns its length in seconds, 0 if there is none. */
-      enter(index: number) {
-        if (stage.still || stage.phone) return 0
-        open = entering = index
-        way = 0
-        stage.wake()
-        return ENTER_TIME
       },
 
       pointerDown({ clientX }: PointerEvent) {

@@ -25,6 +25,8 @@
 }
 
 .stage {
+  --gap-position: 62%;
+
   position: absolute;
   inset: 0;
 }
@@ -174,6 +176,8 @@
   }
 
   .stage {
+    --gap-position: 50%;
+
     position: relative;
     inset: auto;
     order: 2;

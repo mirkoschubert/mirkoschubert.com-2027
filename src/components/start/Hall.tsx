@@ -1,14 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import {
-  type CSSProperties,
-  type MouseEvent,
-  useEffect,
-  useRef,
-  useState
-} from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import type { HallSources, HallView } from '@/scenes/hall-view'
 import styles from './Start.module.css'
 
@@ -33,25 +26,25 @@ interface Props {
 const CLOSE_DELAY = 260
 
 /**
- * The doors as plain links on patches of light. If the browser can do it, the
- * scene takes the place of the patches and moves the links along with its doors.
+ * The doors as plain links on patches of light. While the scene loads, each door
+ * is open a crack and widens with the progress. Then the scene takes the place of
+ * the patches and moves the links along with its doors.
  */
 export function Hall({ label, doors, sources }: Props) {
-  const router = useRouter()
+  const root = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const links = useRef<(HTMLAnchorElement | null)[]>([])
   const view = useRef<HallView>(undefined)
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const [lit, setLit] = useState(false)
+  const [scene, setScene] = useState<'loading' | 'running' | 'off'>('loading')
   const [open, setOpen] = useState<number>()
-  const [entering, setEntering] = useState(false)
   // Only read once, a new array must not restart the scene
   const start = useRef({ doors, sources })
 
   useEffect(() => {
     const parent = stage.current
     if (!parent) return
-    let gone = false
+    const leaving = new AbortController()
     // Made here and not in JSX: a canvas cannot be used again once its context is freed
     const canvas = document.createElement('canvas')
     parent.append(canvas)
@@ -60,7 +53,7 @@ export function Hall({ label, doors, sources }: Props) {
       view.current?.dispose()
       view.current = undefined
       canvas.remove()
-      setLit(false)
+      setScene('off')
     }
 
     import('@/scenes/hall-view')
@@ -70,11 +63,14 @@ export function Hall({ label, doors, sources }: Props) {
           rooms: start.current.doors.map(({ room }) => room),
           links: links.current.filter((link) => link !== null),
           sources: start.current.sources,
-          onLost: stop
+          onProgress: (share) =>
+            root.current?.style.setProperty('--progress', String(share)),
+          onLost: stop,
+          signal: leaving.signal
         })
       )
       .then((opened) => {
-        if (gone) return opened.dispose()
+        if (leaving.signal.aborted) return opened.dispose()
         view.current = opened
         canvas.addEventListener('pointerdown', opened.pointerDown)
         canvas.addEventListener('pointermove', opened.pointerMove)
@@ -84,18 +80,21 @@ export function Hall({ label, doors, sources }: Props) {
         }
         canvas.addEventListener('pointerup', release)
         canvas.addEventListener('pointercancel', release)
-        setLit(true)
+        setScene('running')
       })
       .catch((error: unknown) => {
+        if (leaving.signal.aborted) return
         // The page works without the scene
         console.warn('The hall stays dark:', error)
-        canvas.remove()
+        stop()
       })
 
     return () => {
-      gone = true
+      leaving.abort()
       clearTimeout(closing.current)
-      stop()
+      view.current?.dispose()
+      view.current = undefined
+      canvas.remove()
     }
   }, [])
 
@@ -113,25 +112,17 @@ export function Hall({ label, doors, sources }: Props) {
     }, CLOSE_DELAY)
   }
 
-  /** Walks through the door first and changes the page then */
-  const enter = (event: MouseEvent, index: number, href: string) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    if (entering) return event.preventDefault()
-    const seconds = view.current?.enter(index)
-    if (!seconds) return
-    event.preventDefault()
-    setOpen(index)
-    setEntering(true)
-    setTimeout(() => router.push(href), seconds * 1000)
-  }
-
   return (
     <div
-      className={[styles.hall, lit && styles.lit, entering && styles.entering]
-        .filter(Boolean)
-        .join(' ')}
+      ref={root}
+      className={styles.hall}
+      data-scene={scene}
       style={{ '--count': doors.length } as CSSProperties}
     >
+      <noscript>
+        {/* Nothing will ever load here, so the doors stand open */}
+        <style>{'[data-scene]{--progress:1!important}'}</style>
+      </noscript>
       <div ref={stage} className={styles.stage} aria-hidden="true">
         {doors.map(({ room, light, lightDeep }, index) => (
           <span
@@ -165,7 +156,6 @@ export function Hall({ label, doors, sources }: Props) {
                 onPointerEnter={() => openDoor(index)}
                 onFocus={() => openDoor(index)}
                 onBlur={closeDoors}
-                onClick={(event) => enter(event, index, href)}
               >
                 <span className={styles.label}>
                   <span className={styles.room}>{name}</span>{' '}

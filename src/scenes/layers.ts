@@ -1,14 +1,17 @@
-import type { Gfx, ImageStack, Target } from './gfx'
+import type { Gfx, ImageStack, ShaderSource, Target } from './gfx'
 import { approach, createSketch, mixColor, smooth } from './scene'
 import { layersFragment } from './shaders/layers'
 
 export const LAYER_COUNT = 5
+/** The shader measures in pages of this width */
 const PAGE_WIDTH = 1024
-const PAGE_HEIGHT = 576
+const PAGE_RATIO = 16 / 9
 const CODE_WIDTH = 1536
 const CODE_HEIGHT = 864
 const CODE_LINE = 24
 const CODE_COLUMN = 62
+
+export const layersShaders: ShaderSource[] = [[layersFragment]]
 
 export type LayersScene = ReturnType<typeof createLayers>
 
@@ -20,6 +23,9 @@ export function createLayers(gfx: Gfx) {
   const program = gfx.createProgram(layersFragment)
   const code = gfx.createTexture()
   let pages: ImageStack | undefined
+  let pageWidth = PAGE_WIDTH
+  /** How far the layers below each page are held back, bright pages would outshine everything */
+  let calm: number[] = []
   let width = 1
   let height = 1
   let time = 0
@@ -58,25 +64,24 @@ export function createLayers(gfx: Gfx) {
   return {
     state,
 
-    setPages(images: ImageBitmap[]) {
-      pages = gfx.createStack(PAGE_WIDTH, PAGE_HEIGHT, images.length)
-      const { canvas, context } = createSketch(PAGE_WIDTH, PAGE_HEIGHT)
+    /** Makes room for a number of pages, "detail" times as large as usual */
+    preparePages(count: number, detail = 1) {
+      pageWidth = PAGE_WIDTH * detail
+      pages = gfx.createStack(pageWidth, pageWidth / PAGE_RATIO, count)
+      calm = Array.from({ length: count }, () => 1)
+    },
+
+    setPage(index: number, image: ImageBitmap) {
+      if (!pages) return
+      const pageHeight = pageWidth / PAGE_RATIO
+      const { canvas, context } = createSketch(pageWidth, pageHeight)
+      const scale = Math.max(pageWidth / image.width, pageHeight / image.height)
+      const w = image.width * scale
       context.imageSmoothingQuality = 'high'
-      images.forEach((image, i) => {
-        const scale = Math.max(
-          PAGE_WIDTH / image.width,
-          PAGE_HEIGHT / image.height
-        )
-        const w = image.width * scale
-        context.drawImage(
-          image,
-          (PAGE_WIDTH - w) / 2,
-          0,
-          w,
-          image.height * scale
-        )
-        pages?.put(i, canvas)
-      })
+      context.drawImage(image, (pageWidth - w) / 2, 0, w, image.height * scale)
+      pages.put(index, canvas)
+      pages.finish()
+      calm[index] = 1 / (1 + 1.6 * brightness(canvas))
     },
 
     /** Prints source code in two columns */
@@ -98,7 +103,7 @@ export function createLayers(gfx: Gfx) {
             22 + (i % rows) * CODE_LINE
           )
         })
-      gfx.upload(code, canvas)
+      gfx.upload(code, canvas, { mono: true })
     },
 
     show(index: number, atOnce = false) {
@@ -171,6 +176,8 @@ export function createLayers(gfx: Gfx) {
           uMix: smooth(fade),
           uOrbit: [azimuth(), elevation(), state.distance, state.focal],
           uPair: [from, to],
+          uCalm: [calm[from] ?? 1, calm[to] ?? 1],
+          uDetail: Math.log2(pageWidth / PAGE_WIDTH),
           uLight: state.light
         })
         .draw()
@@ -205,6 +212,23 @@ export function createLayers(gfx: Gfx) {
       ]
     }
   }
+}
+
+/** Average light of a picture, 0 to 1 */
+function brightness(picture: HTMLCanvasElement) {
+  const size = 16
+  const { context } = createSketch(size, size)
+  context.drawImage(picture, 0, 0, size, size)
+  const { data } = context.getImageData(0, 0, size, size)
+  let sum = 0
+  for (let i = 0; i < data.length; i += 4) {
+    const grey =
+      (data[i] ?? 0) * 0.3 +
+      (data[i + 1] ?? 0) * 0.59 +
+      (data[i + 2] ?? 0) * 0.11
+    sum += (grey / 255) ** 2.2
+  }
+  return sum / (size * size)
 }
 
 /** Breaks a long line of code at a space and indents the rest */

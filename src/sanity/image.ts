@@ -18,7 +18,7 @@ export const imageSource = (image: SanityImageSource, maxWidth = 2400) =>
  * Address of a picture for a scene. Scenes load their pictures themselves and
  * have to go through our own server as well.
  */
-export function sceneImage(image: SanityImageSource, width: number) {
+export function sceneImage(image: SanityImageSource, width: 1080 | 1920) {
   // getImageProps returns the size for sharp screens, twice the width it is given
   const half = width / 2
   return getImageProps({
