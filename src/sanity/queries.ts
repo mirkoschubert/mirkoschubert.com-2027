@@ -76,3 +76,17 @@ export const WRITINGS_QUERY =
   date,
   body
 }`)
+
+export const PUBLICATIONS_QUERY =
+  defineQuery(`*[_type == "publication" && defined(name)] | order(period.from asc, period.to asc, lower(name) asc) {
+  _id,
+  name,
+  description,
+  period,
+  "articles": *[_type == "pressLink" && publication._ref == ^._id && defined(title) && defined(url)] | order(date desc, title asc) {
+    _id,
+    title,
+    url,
+    date
+  }
+}`)

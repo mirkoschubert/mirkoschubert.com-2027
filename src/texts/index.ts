@@ -1,5 +1,11 @@
 import type { Locale } from '@/config/locales'
 
+/** Small numbers in headings are written out */
+const numbers: Record<Locale, string[]> = {
+  de: 'Keine Ein Zwei Drei Vier Fünf Sechs Sieben Acht Neun Zehn'.split(' '),
+  en: 'No One Two Three Four Five Six Seven Eight Nine Ten'.split(' ')
+}
+
 const de = {
   claim:
     'Ich entwickle Software, mache Musik, fotografiere und schreibe. Jede Tür führt in einen eigenen Raum.',
@@ -112,6 +118,19 @@ const de = {
       note: ['Notiz', 'Notizen']
     },
     next: (title: string) => `Weiter mit "${title}"`
+  },
+  ticker: {
+    label: 'Nachtredaktion',
+    stop: 'Laufschrift anhalten',
+    go: 'Weiterlaufen lassen'
+  },
+  clients: {
+    heading: (count: number) => `${numbers.de[count] ?? count} Auftraggeber`,
+    hint: 'Eine Zeile öffnen, um zu sehen, was ich dort geschrieben habe.',
+    articles: (count: number) => `${count} Artikel`,
+    period: (from: number, to: number) =>
+      from === to ? `${from}` : `${from} bis ${to}`,
+    none: 'Von hier ist noch kein Artikel verlinkt.'
   }
 }
 
@@ -227,6 +246,19 @@ const en: Texts = {
       note: ['Note', 'notes']
     },
     next: (title) => `Next: "${title}"`
+  },
+  ticker: {
+    label: 'Night desk',
+    stop: 'Stop the ticker',
+    go: 'Let it run'
+  },
+  clients: {
+    heading: (count) =>
+      `${numbers.en[count] ?? count} ${count === 1 ? 'client' : 'clients'}`,
+    hint: 'Open a row to see what I wrote there.',
+    articles: (count) => `${count} ${count === 1 ? 'article' : 'articles'}`,
+    period: (from, to) => (from === to ? `${from}` : `${from} to ${to}`),
+    none: 'No articles linked from here yet.'
   }
 }
 

@@ -1,0 +1,245 @@
+.section {
+  --columns: clamp(150px, 19vw, 330px) repeat(var(--years), minmax(0, 1fr))
+    clamp(90px, 9.4vw, 170px);
+
+  padding: 70px var(--pad) 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 60px;
+  margin-bottom: 44px;
+}
+
+.head h2 {
+  font-size: clamp(44px, 5.9vw, 108px);
+  font-weight: 600;
+  font-stretch: 46%;
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+}
+
+.head p {
+  max-width: 22em;
+}
+
+.scale {
+  display: grid;
+  grid-template-columns: var(--columns);
+  padding-bottom: 10px;
+  color: var(--muted);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scale span:first-child {
+  grid-column: 2;
+}
+
+.row {
+  border-top: 1px solid var(--line);
+}
+
+.row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.row h3 {
+  font: inherit;
+}
+
+.row button {
+  display: grid;
+  grid-template-columns: var(--columns);
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+}
+
+.row button:focus-visible {
+  outline-offset: -2px;
+}
+
+.row button > * {
+  grid-row: 1;
+}
+
+.name {
+  grid-column: 1;
+  font-size: 21px;
+  font-weight: 560;
+  font-stretch: 76%;
+}
+
+.row button:hover .name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+}
+
+/* The scale above the list says the same */
+.period {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Diodes, from the first to the last year */
+.lights {
+  grid-column: calc(var(--start) + 1) / calc(var(--end) + 2);
+  height: 21px;
+  background: radial-gradient(circle, var(--fg) 40%, transparent 48%) 0 0 / 7px
+    7px;
+  opacity: 0.36;
+  transition: opacity 0.2s;
+}
+
+.row button:hover .lights {
+  opacity: 0.75;
+}
+
+.open button .lights {
+  opacity: 1;
+  filter: drop-shadow(0 0 7px light-dark(transparent, rgb(225 235 255 / 0.55)));
+}
+
+.count {
+  grid-column: -2 / -1;
+  color: var(--muted);
+  font-size: 16px;
+  text-align: right;
+}
+
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.32s cubic-bezier(0.3, 0.7, 0.2, 1),
+    visibility 0.32s;
+}
+
+.open .reveal {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.reveal > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 20px clamp(30px, 6.2vw, 110px);
+  padding: 10px 0 46px;
+}
+
+.content > p:first-child {
+  max-width: 30em;
+  color: var(--muted);
+}
+
+.content li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 0;
+}
+
+.content li:first-child {
+  padding-top: 0;
+}
+
+.content a {
+  font-size: 19px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.content a:hover {
+  text-decoration: underline;
+}
+
+.content li span {
+  flex: none;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+@media (max-width: 860px) {
+  .section {
+    padding-top: 50px;
+  }
+
+  .head {
+    margin-bottom: 30px;
+  }
+
+  /* No room for the scale, so every row says its years */
+  .scale {
+    display: none;
+  }
+
+  .row button {
+    grid-template-columns: repeat(var(--years), minmax(0, 1fr));
+    gap: 9px 0;
+    padding: 14px 0 16px;
+  }
+
+  .name {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .period {
+    position: static;
+    grid-column: 1 / -1;
+    justify-self: end;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .row button .lights {
+    grid-row: 2;
+    grid-column: var(--start) / calc(var(--end) + 1);
+    height: 14px;
+  }
+
+  .count {
+    display: none;
+  }
+
+  .content {
+    display: block;
+    padding-bottom: 34px;
+  }
+
+  .content > p:first-child {
+    margin-bottom: 18px;
+  }
+
+  .content li {
+    display: block;
+    padding: 9px 0;
+  }
+
+  .content a {
+    font-size: 18px;
+  }
+
+  .content li span {
+    display: block;
+    margin-top: 2px;
+  }
+}

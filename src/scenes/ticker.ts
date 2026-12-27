@@ -19,6 +19,8 @@ export interface TickerRow {
   /** Diodes per second, negative runs to the right */
   speed: number
   brightness: number
+  /** Starts with the middle of its text at the corner of the building */
+  centered?: boolean
 }
 
 interface Row extends TickerRow {
@@ -77,6 +79,11 @@ export function createTicker(gfx: Gfx) {
         prepare(ruler, diodes)
         return Math.ceil(ruler.measureText(text).width / PIXELS)
       })
+      const starts = list.map(({ text, diodes, centered }, i) => {
+        if (!centered) return i * 211
+        prepare(ruler, diodes)
+        return ruler.measureText(text.trim()).width / PIXELS / 2
+      })
       const parts = lengths.map((length) =>
         Math.ceil((length * PIXELS) / ATLAS_WIDTH)
       )
@@ -106,7 +113,7 @@ export function createTicker(gfx: Gfx) {
           atlasRow: first,
           length: lengths[i] || 1,
           current: row.speed,
-          offset: i * 211
+          offset: starts[i] ?? 0
         }
       })
       gfx.upload(atlas, canvas, { mono: true })

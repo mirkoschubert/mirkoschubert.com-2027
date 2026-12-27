@@ -653,6 +653,28 @@ export type WRITINGS_QUERY_RESULT = Array<{
   } | null
 }>
 
+// Source: src/sanity/queries.ts
+// Variable: PUBLICATIONS_QUERY
+// Query: *[_type == "publication" && defined(name)] | order(period.from asc, period.to asc, lower(name) asc) {  _id,  name,  description,  period,  "articles": *[_type == "pressLink" && publication._ref == ^._id && defined(title) && defined(url)] | order(date desc, title asc) {    _id,    title,    url,    date  }}
+export type PUBLICATIONS_QUERY_RESULT = Array<{
+  _id: string
+  name: string
+  description: {
+    en?: string
+    de?: string
+  } | null
+  period: {
+    from?: number
+    to?: number
+  } | null
+  articles: Array<{
+    _id: string
+    title: string | null
+    url: string | null
+    date: string | null
+  }>
+}>
+
 // Query TypeMap
 import '@sanity/client'
 declare module '@sanity/client' {
@@ -663,5 +685,6 @@ declare module '@sanity/client' {
     '*[_type == "album"] | order(year desc, _createdAt desc) {\n  _id,\n  title,\n  type,\n  year,\n  description,\n  spotifyUrl,\n  appleMusicUrl,\n  youtubeMusicUrl,\n  cover{ asset, crop, hotspot },\n  "tracks": tracks[defined(audioFile.asset)]{\n    _key,\n    title,\n    "file": audioFile.asset->sha1hash\n  }\n}': ALBUMS_QUERY_RESULT
     '*[_type == "photo" && defined(image.asset)] | order(date desc, _createdAt desc) {\n  _id,\n  title,\n  date,\n  lens,\n  aperture,\n  shutter,\n  iso,\n  image{ asset, crop, hotspot },\n  "size": image.asset->metadata.dimensions{ width, height }\n}': PHOTOS_QUERY_RESULT
     '*[_type == "writing"] | order(date desc, title.de asc) {\n  _id,\n  title,\n  "slug": slug.current,\n  category,\n  date,\n  body\n}': WRITINGS_QUERY_RESULT
+    '*[_type == "publication" && defined(name)] | order(period.from asc, period.to asc, lower(name) asc) {\n  _id,\n  name,\n  description,\n  period,\n  "articles": *[_type == "pressLink" && publication._ref == ^._id && defined(title) && defined(url)] | order(date desc, title asc) {\n    _id,\n    title,\n    url,\n    date\n  }\n}': PUBLICATIONS_QUERY_RESULT
   }
 }

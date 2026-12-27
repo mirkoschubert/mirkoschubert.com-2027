@@ -1,0 +1,115 @@
+.hero {
+  position: relative;
+  height: 900px;
+}
+
+.stage {
+  --gap-position: 84%;
+
+  position: absolute;
+  inset: 0;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+
+.running .stage canvas {
+  opacity: 1;
+}
+
+/* Stands where the title lights up on the building */
+.hero h1 {
+  position: absolute;
+  top: 410px;
+  right: 0;
+  left: 0;
+  font-size: 168px;
+  font-weight: 640;
+  font-stretch: 37%;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.6s;
+}
+
+.running h1 {
+  opacity: 0;
+}
+
+.hero p {
+  position: absolute;
+  bottom: 44px;
+  left: var(--pad);
+  width: min(440px, 38vw);
+  font-size: 18px;
+}
+
+/* Keeps the reflections on the wet street away from the words */
+.hero p,
+.hero button {
+  --veil: color-mix(in srgb, var(--bg) 62%, transparent);
+
+  background: var(--veil);
+}
+
+.hero p {
+  box-shadow: 0 0 26px 20px var(--veil);
+}
+
+.hero button {
+  position: absolute;
+  right: var(--pad);
+  bottom: 44px;
+  min-height: 48px;
+  padding: 0 20px;
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+  font-weight: 600;
+  visibility: hidden;
+}
+
+.running button {
+  visibility: visible;
+}
+
+.hero button:hover {
+  text-decoration: underline;
+}
+
+/* Nothing runs then, so there is nothing to stop */
+@media (prefers-reduced-motion: reduce) {
+  .running button {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero {
+    height: 760px;
+  }
+
+  .hero h1 {
+    top: 326px;
+    font-size: min(82px, 21vw);
+    font-stretch: 44%;
+  }
+
+  .hero p {
+    right: var(--pad);
+    bottom: 92px;
+    width: auto;
+    font-size: 17px;
+  }
+
+  .hero button {
+    right: auto;
+    bottom: 26px;
+    left: var(--pad);
+  }
+}
