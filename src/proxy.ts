@@ -60,6 +60,7 @@ export const config = {
   matcher: [
     '/((?!api/|studio(?:/|$)|_next/|_vercel/|.*\\.).*)',
     '/sitemap.xml',
+    '/manifest.webmanifest',
     '/robots.txt'
   ]
 }

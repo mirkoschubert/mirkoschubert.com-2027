@@ -12,9 +12,11 @@ export interface Route {
  * ends up below the locale and is answered there with a 404.
  */
 export function resolvePath(locale: Locale, pathname: string): Route {
-  // A folder called sitemap.xml would trigger the metadata convention of Next.js
+  // Folders with these names would trigger the metadata conventions of Next.js
   if (pathname === '/sitemap.xml')
     return { type: 'rewrite', pathname: `/${locale}/sitemap` }
+  if (pathname === '/manifest.webmanifest')
+    return { type: 'rewrite', pathname: `/${locale}/manifest` }
 
   const [first, ...rest] = pathname.split('/').filter(Boolean)
   const page = subpages.find(

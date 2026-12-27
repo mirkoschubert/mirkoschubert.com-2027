@@ -28,6 +28,10 @@ test('public addresses are rewritten to the shared folders', () => {
     type: 'rewrite',
     pathname: '/de/sitemap'
   })
+  assert.deepEqual(resolvePath('en', '/manifest.webmanifest'), {
+    type: 'rewrite',
+    pathname: '/en/manifest'
+  })
   assert.deepEqual(resolvePath('en', '/development/civitas-gaya'), {
     type: 'rewrite',
     pathname: '/en/development/civitas-gaya'

@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await currentLocale()
   return {
     metadataBase: new URL(origins[locale]),
+    manifest: '/manifest.webmanifest',
     title: { template: '%s - Mirko Schubert', default: 'Mirko Schubert' }
   }
 }
