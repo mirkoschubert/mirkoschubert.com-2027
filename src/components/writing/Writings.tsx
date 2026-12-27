@@ -1,4 +1,4 @@
-import { PortableText } from 'next-sanity'
+import { RichText } from '@/components/text/RichText'
 import { currentLocale } from '@/config/current-locale'
 import { texts } from '@/texts'
 import type { Category, Writing } from './load-writings'
@@ -41,7 +41,7 @@ export async function Writings({ writings }: { writings: Writing[] }) {
                     className={category === 'poem' ? styles.poem : styles.prose}
                     lang={body.lang}
                   >
-                    <PortableText value={body.value} />
+                    <RichText value={body.value} />
                   </div>
                 ),
                 next: { id: next.id, label: t.next(next.title.value) }

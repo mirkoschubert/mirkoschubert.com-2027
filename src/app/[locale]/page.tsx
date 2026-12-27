@@ -3,6 +3,7 @@ import { Frame } from '@/components/frame/Frame'
 import { Header } from '@/components/frame/Header'
 import { Doors } from '@/components/start/Doors'
 import styles from '@/components/start/Start.module.css'
+import { ExternalLink } from '@/components/text/ExternalLink'
 import { currentLocale } from '@/config/current-locale'
 import { pageMetadata } from '@/config/metadata'
 import {
@@ -34,7 +35,7 @@ export default async function StartPage() {
       </main>
       <footer className={styles.footer}>
         <Link href={hrefOf(about, locale)}>{about.name[locale]}</Link>
-        <a href={contact.github}>GitHub</a>
+        <ExternalLink href={contact.github}>GitHub</ExternalLink>
         <Link href={hrefOf(legalNotice, locale)}>
           {legalNotice.name[locale]}
         </Link>

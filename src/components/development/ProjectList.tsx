@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
+import { ExternalLink } from '@/components/text/ExternalLink'
 import type { LocalizedValue } from '@/sanity/localize'
 import styles from './ProjectList.module.css'
 
@@ -135,9 +136,9 @@ function ProjectRow({
               </p>
             )}
             {links.map(({ href, label }) => (
-              <a key={href} href={href}>
+              <ExternalLink key={href} href={href}>
                 {label}
-              </a>
+              </ExternalLink>
             ))}
           </div>
         </div>

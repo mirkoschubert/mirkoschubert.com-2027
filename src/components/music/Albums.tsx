@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import type { CSSProperties } from 'react'
+import { ExternalLink } from '@/components/text/ExternalLink'
 import { currentLocale } from '@/config/current-locale'
 import { texts } from '@/texts'
 import { cssColors } from './album-colors'
@@ -47,9 +48,9 @@ export async function Albums({
           {links.length > 0 && (
             <p className={styles.links}>
               {links.map(({ label, href }) => (
-                <a key={href} href={href}>
+                <ExternalLink key={href} href={href}>
                   {label}
-                </a>
+                </ExternalLink>
               ))}
             </p>
           )}

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { NEW_TAB_HINT } from '@/components/text/ExternalLink'
 import { currentLocale } from '@/config/current-locale'
 import { locales, origins } from '@/config/locales'
 import { texts } from '@/texts'
@@ -36,7 +37,12 @@ export default async function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: applyLight }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <span id={NEW_TAB_HINT} hidden>
+          {texts[locale].newTab}
+        </span>
+      </body>
     </html>
   )
 }

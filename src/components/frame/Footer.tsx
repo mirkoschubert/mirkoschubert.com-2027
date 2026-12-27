@@ -1,14 +1,18 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
+import { ExternalLink } from '@/components/text/ExternalLink'
 import { currentLocale } from '@/config/current-locale'
-import { rooms, type SitePage } from '@/config/rooms'
-import { about, contact, hrefOf, legalNotice, privacy } from '@/config/pages'
+import {
+  about,
+  contact,
+  hrefOf,
+  legalNotice,
+  pageAfter,
+  privacy
+} from '@/config/pages'
+import type { SitePage } from '@/config/rooms'
 import { texts } from '@/texts'
 import styles from './Footer.module.css'
-
-/** The room after this one. Behind the last room, and outside of the rooms, it starts over. */
-const roomAfter = (page: SitePage) =>
-  rooms[(rooms.findIndex((room) => room === page) + 1) % rooms.length]
 
 export async function Footer({
   page,
@@ -19,7 +23,7 @@ export async function Footer({
 }) {
   const locale = await currentLocale()
   const t = texts[locale]
-  const next = door ? roomAfter(page) : undefined
+  const next = door ? pageAfter(page) : undefined
 
   return (
     <footer className={styles.footer}>
@@ -43,7 +47,7 @@ export async function Footer({
         </div>
         <ul className={styles.links}>
           <li>
-            <a href={contact.github}>GitHub</a>
+            <ExternalLink href={contact.github}>GitHub</ExternalLink>
           </li>
           {[about, legalNotice, privacy].map((entry) => (
             <li key={entry.path.en}>

@@ -6,6 +6,7 @@ import albumStyles from '@/components/music/Albums.module.css'
 import { loadAlbums } from '@/components/music/load-albums'
 import { Piano } from '@/components/music/Piano'
 import { PlayerProvider } from '@/components/music/PlayerProvider'
+import { ExternalLink } from '@/components/text/ExternalLink'
 import { currentLocale } from '@/config/current-locale'
 import { pageMetadata } from '@/config/metadata'
 import { roomOf } from '@/config/rooms'
@@ -36,7 +37,9 @@ export default async function MusicPage() {
           <p className={albumStyles.label}>
             <span>
               {t.albums.label}{' '}
-              <a href="https://musikuss-records.com">MUSIKUSS RECORDS</a>
+              <ExternalLink href="https://musikuss-records.com">
+                MUSIKUSS RECORDS
+              </ExternalLink>
               {t.albums.labelNote}
             </span>
           </p>
@@ -44,7 +47,9 @@ export default async function MusicPage() {
         </PlayerProvider>
         <p className={albumStyles.credit}>
           {t.albums.keysBy}{' '}
-          <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>
+          <ExternalLink href="https://creativecommons.org/licenses/by/3.0/">
+            CC BY 3.0
+          </ExternalLink>
         </p>
       </main>
       <Footer page={room} />

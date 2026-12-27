@@ -1,4 +1,3 @@
-import { PortableText } from 'next-sanity'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import styles from '@/components/about/About.module.css'
@@ -12,6 +11,7 @@ import { Timeline } from '@/components/about/Timeline'
 import { Footer } from '@/components/frame/Footer'
 import { Frame } from '@/components/frame/Frame'
 import { Header } from '@/components/frame/Header'
+import { RichText } from '@/components/text/RichText'
 import { currentLocale } from '@/config/current-locale'
 import { pageMetadata } from '@/config/metadata'
 import { about } from '@/config/pages'
@@ -49,7 +49,7 @@ export default async function AboutPage() {
           >
             <h2 id="bio">{t.about.bio}</h2>
             <div lang={bio.lang}>
-              <PortableText value={bio.value} />
+              <RichText value={bio.value} />
             </div>
           </section>
         )}

@@ -1,6 +1,7 @@
 'use client'
 
 import { type CSSProperties, useState } from 'react'
+import { ExternalLink } from '@/components/text/ExternalLink'
 import type { LocalizedValue } from '@/sanity/localize'
 import styles from './ClientList.module.css'
 
@@ -103,9 +104,9 @@ function ClientRow({
               <ul>
                 {articles.map(({ id, title, url, date }) => (
                   <li key={id}>
-                    <a href={url} lang="de">
+                    <ExternalLink href={url} lang="de">
                       {title}
-                    </a>
+                    </ExternalLink>
                     <span>{date}</span>
                   </li>
                 ))}

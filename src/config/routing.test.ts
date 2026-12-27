@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { resolvePath, urlInLocale } from './routing.ts'
-import { subpages } from './pages.ts'
+import { about, pageAfter, privacy, subpages } from './pages.ts'
+import { rooms } from './rooms.ts'
 import { localeFromHost, locales } from './locales.ts'
 
 test('language comes from the domain', () => {
@@ -78,4 +79,11 @@ test('the language switch keeps environment and light', () => {
     urlInLocale(from('https://preview.vercel.app/musik'), 'en', '/music', 'on'),
     'https://preview.vercel.app/music?lang=en&light=on'
   )
+})
+
+test('the door leads through all rooms, to the about page and back', () => {
+  assert.equal(pageAfter(rooms[0]!), rooms[1])
+  assert.equal(pageAfter(rooms.at(-1)!), about)
+  assert.equal(pageAfter(about), rooms[0])
+  assert.equal(pageAfter(privacy), rooms[0])
 })

@@ -40,5 +40,11 @@ export const privacy: SitePage = {
 /** Every page with an address of its own, apart from the start page */
 export const subpages: SitePage[] = [...rooms, about, legalNotice, privacy]
 
+/** Where the door at the end of a page leads: through all rooms, then to "About me", and from there to the start */
+export function pageAfter(page: SitePage) {
+  const round = [...rooms, about]
+  return round[(round.indexOf(page) + 1) % round.length]
+}
+
 export const hrefOf = (page: SitePage, locale: Locale) =>
   `/${page.path[locale]}`
