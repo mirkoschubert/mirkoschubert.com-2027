@@ -14,9 +14,6 @@ export async function Albums({
   albums: Awaited<ReturnType<typeof loadAlbums>>
 }) {
   const t = texts[await currentLocale()].albums
-  const longest = Math.max(
-    ...albums.flatMap(({ tracks }) => tracks.map(({ seconds }) => seconds ?? 0))
-  )
 
   return albums.map(
     ({ id, title, colors, kind, description, cover, links, tracks }) => (
@@ -59,7 +56,7 @@ export async function Albums({
           <ul>
             {tracks.map((track) => (
               <li key={track.id}>
-                <TrackButton track={track} longest={longest} />
+                <TrackButton track={track} />
               </li>
             ))}
           </ul>

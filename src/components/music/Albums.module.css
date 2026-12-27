@@ -122,21 +122,9 @@
   height: 40px;
 }
 
-.wave::before {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  left: 0;
-  height: 1px;
-  background: var(--line);
-  content: '';
-}
-
 .wave span {
   position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
+  inset: 0;
   background: var(--fg);
   opacity: 0.62;
   transition: opacity 0.2s;

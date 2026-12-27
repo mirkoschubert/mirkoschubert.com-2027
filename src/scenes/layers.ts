@@ -76,9 +76,9 @@ export function createLayers(gfx: Gfx) {
       const pageHeight = pageWidth / PAGE_RATIO
       const { canvas, context } = createSketch(pageWidth, pageHeight)
       const scale = Math.max(pageWidth / image.width, pageHeight / image.height)
-      const w = image.width * scale
       context.imageSmoothingQuality = 'high'
-      context.drawImage(image, (pageWidth - w) / 2, 0, w, image.height * scale)
+      // From the top left, where logos are. Only the right and the bottom are cut.
+      context.drawImage(image, 0, 0, image.width * scale, image.height * scale)
       pages.put(index, canvas)
       pages.finish()
       calm[index] = 1 / (1 + 1.6 * brightness(canvas))

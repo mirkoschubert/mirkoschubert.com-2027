@@ -7,14 +7,7 @@ import { usePlayer } from './PlayerProvider'
 import styles from './Albums.module.css'
 
 /** One row of a track list */
-export function TrackButton({
-  track,
-  longest
-}: {
-  track: Track
-  /** Seconds of the longest track, which fills the whole width */
-  longest: number
-}) {
+export function TrackButton({ track }: { track: Track }) {
   const { track: current, playing, toggle } = usePlayer()
   const chosen = current.id === track.id
   const active = chosen && playing
@@ -30,14 +23,7 @@ export function TrackButton({
       <PlayIcon playing={active} />
       <span className={styles.name}>{title}</span>
       <span className={styles.wave}>
-        {seconds && waveform && (
-          <span
-            style={{
-              width: `${((seconds / longest) * 100).toFixed(1)}%`,
-              clipPath: waveformShape(waveform)
-            }}
-          />
-        )}
+        {waveform && <span style={{ clipPath: waveformShape(waveform) }} />}
       </span>
       <span className={styles.time}>{seconds && formatTime(seconds)}</span>
     </button>
