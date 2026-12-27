@@ -96,6 +96,26 @@ const de = {
     undated: 'Ohne Datum',
     takenWith: 'aufgenommen mit',
     close: 'Zurückhängen'
+  },
+  lamp: {
+    label: 'Ein Anfang',
+    readOn: 'Weiterlesen',
+    another: 'Anderer Anfang'
+  },
+  reader: {
+    label: 'Alle Texte',
+    /** One text, several texts */
+    kinds: {
+      'flash-fiction': ['Flash Fiction', 'Flash Fictions'],
+      poem: ['Gedicht', 'Gedichte'],
+      essay: ['Essay', 'Essays'],
+      note: ['Notiz', 'Notizen']
+    },
+    next: (title: string) => `Weiter mit "${title}"`
+  },
+  books: {
+    title: 'Bald auch ganze Bücher',
+    text: 'Umschlag und Leseprobe liegen hier, sobald das erste fertig ist.'
   }
 }
 
@@ -196,6 +216,25 @@ const en: Texts = {
     undated: 'Undated',
     takenWith: 'taken with',
     close: 'Hang it back'
+  },
+  lamp: {
+    label: 'An opening',
+    readOn: 'Read on',
+    another: 'Another opening'
+  },
+  reader: {
+    label: 'All texts',
+    kinds: {
+      'flash-fiction': ['Flash fiction', 'flash fictions'],
+      poem: ['Poem', 'poems'],
+      essay: ['Essay', 'essays'],
+      note: ['Note', 'notes']
+    },
+    next: (title) => `Next: "${title}"`
+  },
+  books: {
+    title: 'Whole books, coming soon',
+    text: 'Cover and a sample chapter will be here as soon as the first one is done.'
   }
 }
 

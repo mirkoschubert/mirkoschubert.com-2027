@@ -601,6 +601,58 @@ export type PHOTOS_QUERY_RESULT = Array<{
   } | null
 }>
 
+// Source: src/sanity/queries.ts
+// Variable: WRITINGS_QUERY
+// Query: *[_type == "writing"] | order(date desc, title.de asc) {  _id,  title,  "slug": slug.current,  category,  date,  body}
+export type WRITINGS_QUERY_RESULT = Array<{
+  _id: string
+  title: {
+    en?: string
+    de?: string
+  } | null
+  slug: string | null
+  category: 'essay' | 'flash-fiction' | 'note' | 'poem' | null
+  date: string | null
+  body: {
+    en?: Array<{
+      children?: Array<{
+        marks?: Array<string>
+        text?: string
+        _type: 'span'
+        _key: string
+      }>
+      style?: 'blockquote' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'normal'
+      listItem?: 'bullet' | 'number'
+      markDefs?: Array<{
+        href?: string
+        _type: 'link'
+        _key: string
+      }>
+      level?: number
+      _type: 'block'
+      _key: string
+    }>
+    de?: Array<{
+      children?: Array<{
+        marks?: Array<string>
+        text?: string
+        _type: 'span'
+        _key: string
+      }>
+      style?: 'blockquote' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'normal'
+      listItem?: 'bullet' | 'number'
+      markDefs?: Array<{
+        href?: string
+        _type: 'link'
+        _key: string
+      }>
+      level?: number
+      _type: 'block'
+      _key: string
+    }>
+  } | null
+}>
+
 // Query TypeMap
 import '@sanity/client'
 declare module '@sanity/client' {
@@ -610,5 +662,6 @@ declare module '@sanity/client' {
     '*[_type == "project"] | order(year desc, _createdAt desc) {\n  _id,\n  title,\n  summary,\n  type,\n  openSource,\n  year,\n  stack,\n  links[]{ label, url },\n  cover{ asset, crop, hotspot }\n}': PROJECTS_QUERY_RESULT
     '*[_type == "album"] | order(year desc, _createdAt desc) {\n  _id,\n  title,\n  type,\n  year,\n  description,\n  spotifyUrl,\n  appleMusicUrl,\n  youtubeMusicUrl,\n  cover{ asset, crop, hotspot },\n  "tracks": tracks[defined(audioFile.asset)]{\n    _key,\n    title,\n    "file": audioFile.asset->sha1hash\n  }\n}': ALBUMS_QUERY_RESULT
     '*[_type == "photo" && defined(image.asset)] | order(date desc, _createdAt desc) {\n  _id,\n  title,\n  date,\n  lens,\n  aperture,\n  shutter,\n  iso,\n  image{ asset, crop, hotspot },\n  "size": image.asset->metadata.dimensions{ width, height }\n}': PHOTOS_QUERY_RESULT
+    '*[_type == "writing"] | order(date desc, title.de asc) {\n  _id,\n  title,\n  "slug": slug.current,\n  category,\n  date,\n  body\n}': WRITINGS_QUERY_RESULT
   }
 }

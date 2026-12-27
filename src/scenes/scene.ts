@@ -94,3 +94,27 @@ export function wrapText(
   if (line) lines.push(line)
   return lines
 }
+
+/** The same, but with lines of about the same length. Keeps line breaks. */
+export function balanceText(
+  context: CanvasRenderingContext2D,
+  text: string,
+  width: number
+) {
+  return text.split('\n').flatMap((line) => balanceLine(context, line, width))
+}
+
+function balanceLine(
+  context: CanvasRenderingContext2D,
+  text: string,
+  width: number
+) {
+  let lines = wrapText(context, text, width)
+  const count = lines.length
+  for (let narrower = width - 8; narrower > width * 0.4; narrower -= 8) {
+    const attempt = wrapText(context, text, narrower)
+    if (attempt.length > count) break
+    lines = attempt
+  }
+  return lines
+}

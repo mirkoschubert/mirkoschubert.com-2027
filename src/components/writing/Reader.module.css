@@ -1,0 +1,175 @@
+.reader {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 clamp(16px, 1.7vw, 32px);
+  padding: 70px var(--pad) 0;
+}
+
+/* The lamp also shines on the text */
+.reader::before {
+  position: absolute;
+  z-index: -1;
+  top: -120px;
+  right: 0;
+  left: 30%;
+  height: 1300px;
+  background: radial-gradient(
+    closest-side,
+    light-dark(transparent, rgb(255 202 130 / 0.15)),
+    light-dark(transparent, rgb(255 202 130 / 0.06)) 45%,
+    transparent
+  );
+  content: '';
+  pointer-events: none;
+}
+
+.index {
+  grid-column: 1 / 5;
+}
+
+.index div + div {
+  margin-top: 38px;
+}
+
+.index h2 {
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.index a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  gap: 12px;
+  align-items: center;
+  min-height: 40px;
+  color: var(--muted);
+  font-family: var(--font-literata);
+  font-size: 18px;
+  font-weight: 430;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.index a span:last-child {
+  font-family: var(--font-roboto-flex);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.index a:hover,
+.index [aria-current] {
+  color: var(--fg);
+}
+
+.index a:hover span:first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.index [aria-current] span:first-child {
+  font-weight: 680;
+}
+
+.texts {
+  grid-column: 6 / 13;
+}
+
+.texts article {
+  position: sticky;
+  top: 44px;
+  outline: none;
+  scroll-margin-top: 70px;
+}
+
+.texts .hidden {
+  display: none;
+}
+
+.texts h2 {
+  font-family: var(--font-literata);
+  font-size: clamp(40px, 4.7vw, 86px);
+  font-weight: 420;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.details {
+  margin: 14px 0 34px;
+  color: var(--muted);
+}
+
+.prose,
+.poem {
+  font-family: var(--font-literata);
+  white-space: pre-line;
+}
+
+.prose {
+  max-width: 31em;
+  font-size: 21px;
+  line-height: 1.62;
+  hanging-punctuation: first;
+}
+
+.prose p + p {
+  margin-top: 0.85em;
+}
+
+.poem {
+  font-size: 23px;
+  line-height: 1.56;
+}
+
+.poem p + p {
+  margin-top: 1.56em;
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 40px;
+  padding: 0 20px;
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.next:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 860px) {
+  .reader {
+    display: flex;
+    flex-direction: column;
+    padding-top: 56px;
+  }
+
+  .reader::before {
+    left: 0;
+  }
+
+  .texts {
+    order: -1;
+    margin-bottom: 64px;
+  }
+
+  .texts article {
+    position: static;
+  }
+
+  .index a {
+    min-height: 44px;
+  }
+
+  .prose,
+  .poem {
+    font-size: 19px;
+  }
+}

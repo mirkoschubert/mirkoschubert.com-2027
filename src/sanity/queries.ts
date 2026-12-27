@@ -66,3 +66,13 @@ export const PHOTOS_QUERY =
   image{ asset, crop, hotspot },
   "size": image.asset->metadata.dimensions{ width, height }
 }`)
+
+export const WRITINGS_QUERY =
+  defineQuery(`*[_type == "writing"] | order(date desc, title.de asc) {
+  _id,
+  title,
+  "slug": slug.current,
+  category,
+  date,
+  body
+}`)
