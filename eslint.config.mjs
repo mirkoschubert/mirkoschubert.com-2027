@@ -24,6 +24,11 @@ export default defineConfig([
       ]
     }
   },
-  // docs/entwurf is a read-only copy of the design
-  globalIgnores(['.next/**', 'next-env.d.ts', 'docs/**'])
+  // docs/entwurf is a read-only copy of the design, the types come from Sanity
+  globalIgnores([
+    '.next/**',
+    'next-env.d.ts',
+    'docs/**',
+    'src/sanity/types.generated.ts'
+  ])
 ])
