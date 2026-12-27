@@ -60,6 +60,7 @@ const German = () => (
       <p>
         Die durch mich erstellten Inhalte und Werke auf diesen Seiten
         unterliegen dem deutschen Urheberrecht. Alle Rechte vorbehalten.
+        Abweichende Lizenzen stehen beim jeweiligen Werk.
       </p>
     </Section>
   </>
@@ -99,7 +100,8 @@ const English = () => (
     <Section title="Copyright">
       <p>
         The content and works I have created on these pages are subject to
-        German copyright law. All rights reserved.
+        German copyright law. All rights reserved. Where a different licence
+        applies, it is stated next to the work.
       </p>
     </Section>
   </>
