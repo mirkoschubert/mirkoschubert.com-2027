@@ -14,7 +14,31 @@ const de = {
   notFound: 'Nicht gefunden',
   notFoundText: 'Diese Seite gibt es nicht.',
   toStart: 'Zur Startseite',
-  textPending: 'Der Text folgt.'
+  textPending: 'Der Text folgt.',
+  counts: {
+    development: 'Projekte',
+    music: 'Titel',
+    photography: 'Fotos',
+    writing: 'Texte',
+    journalism: 'Artikel'
+  } as Record<string, string>,
+  projects: {
+    heading: (year: number) => `Alle Projekte seit ${year}`,
+    filter: 'Projekte filtern',
+    filters: {
+      all: 'Alle',
+      client: 'Aufträge',
+      personal: 'Eigenes',
+      openSource: 'Open Source'
+    },
+    client: 'Auftrag',
+    personal: 'Eigenes Projekt',
+    personalOpenSource: 'Eigenes Projekt, Open Source',
+    openWebsite: 'Website ansehen',
+    openArchive: 'Im Web Archive ansehen',
+    openGitHub: 'Auf GitHub ansehen',
+    openNpm: 'Auf npm ansehen'
+  }
 }
 
 type Texts = typeof de
@@ -33,7 +57,31 @@ const en: Texts = {
   notFound: 'Not found',
   notFoundText: 'This page does not exist.',
   toStart: 'To the start page',
-  textPending: 'The text will follow.'
+  textPending: 'The text will follow.',
+  counts: {
+    development: 'projects',
+    music: 'tracks',
+    photography: 'photos',
+    writing: 'pieces',
+    journalism: 'articles'
+  },
+  projects: {
+    heading: (year) => `All projects since ${year}`,
+    filter: 'Filter projects',
+    filters: {
+      all: 'All',
+      client: 'Client work',
+      personal: 'Personal',
+      openSource: 'Open source'
+    },
+    client: 'Client work',
+    personal: 'Personal project',
+    personalOpenSource: 'Personal project, open source',
+    openWebsite: 'Visit website',
+    openArchive: 'View in the Web Archive',
+    openGitHub: 'View on GitHub',
+    openNpm: 'View on npm'
+  }
 }
 
 export const texts: Record<Locale, Texts> = { de, en }

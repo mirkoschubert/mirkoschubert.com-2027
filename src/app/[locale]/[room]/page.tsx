@@ -2,29 +2,26 @@ import type { Metadata } from 'next'
 import { PlainPage } from '@/components/frame/PlainPage'
 import { currentLocale } from '@/config/current-locale'
 import { pageMetadata } from '@/config/metadata'
-import { rooms } from '@/config/rooms'
+import { roomOf, rooms } from '@/config/rooms'
 
 type Props = PageProps<'/[locale]/[room]'>
 
-// Serves every room that has no folder of its own yet.
-// app/[locale]/music/page.tsx, for example, takes over as soon as it exists.
+// Serves every room that has no folder of its own yet. As soon as a room gets
+// one, like app/[locale]/development, add it here.
+const ownFolder = ['development']
 
 export const dynamicParams = false
 export const generateStaticParams = () =>
-  rooms.map(({ path }) => ({ room: path.en }))
-
-async function findRoom(params: Props['params']) {
-  const { room } = await params
-  // dynamicParams lets only existing rooms through
-  return rooms.find(({ path }) => path.en === room)!
-}
+  rooms
+    .filter(({ path }) => !ownFolder.includes(path.en))
+    .map(({ path }) => ({ room: path.en }))
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return pageMetadata(await findRoom(params))
+  return pageMetadata(roomOf((await params).room))
 }
 
 export default async function RoomPage({ params }: Props) {
-  const room = await findRoom(params)
+  const room = roomOf((await params).room)
   const locale = await currentLocale()
   return <PlainPage page={room} intro={room.intro?.[locale]} />
 }

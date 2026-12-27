@@ -91,3 +91,10 @@ export const rooms: Room[] = [
     }
   }
 ]
+
+/** A room by its English address, for pages with a folder of their own */
+export function roomOf(path: string): Room {
+  const room = rooms.find((entry) => entry.path.en === path)
+  if (!room) throw new Error(`There is no room called ${path}`)
+  return room
+}

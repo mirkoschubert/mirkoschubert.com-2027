@@ -67,10 +67,21 @@
   outline-offset: 2px;
 }
 
-.room {
+.label {
   position: absolute;
   top: calc(100% - var(--door-bottom) + 112px + 14px);
   left: 0;
+}
+
+.count {
+  display: block;
+  margin-top: 5px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.room {
+  display: block;
   font-size: calc(clamp(26px, 3.15vw, 60px) * 5 / var(--count));
   font-weight: 600;
   font-stretch: 50%;
@@ -150,8 +161,19 @@
     display: none;
   }
 
-  .room {
+  .label {
     position: static;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .count {
+    margin: 0;
+  }
+
+  .room {
     font-size: 38px;
     font-stretch: 56%;
   }
