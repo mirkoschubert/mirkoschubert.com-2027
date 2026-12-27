@@ -168,15 +168,21 @@
 
   position: relative;
   margin: 34px var(--pad) 0;
-  padding: 14px 14px 4px;
-  background: var(--film);
   color: light-dark(#efeceb, var(--safelight));
   cursor: crosshair;
   touch-action: pan-y;
 }
 
+/* Every strip is a piece of film of its own, with the table in between */
+.film,
+.loupe > div {
+  display: grid;
+  gap: 18px;
+}
+
 .strip {
-  padding-bottom: 14px;
+  padding: 10px 14px;
+  background: var(--film);
 }
 
 .strip::before,
@@ -268,8 +274,7 @@
 .loupe > div {
   position: absolute;
   inset: 0;
-  padding: 14px 14px 4px;
-  background: var(--film);
+  background: var(--bg);
   transform: scale(2.05);
   transform-origin: var(--loupe-x) var(--loupe-y);
 }
@@ -371,11 +376,15 @@
 
     margin-right: 0;
     margin-left: 0;
-    padding: 10px 10px 2px;
   }
 
+  .film,
   .loupe > div {
-    padding: 10px 10px 2px;
+    gap: 14px;
+  }
+
+  .strip {
+    padding: 8px 10px;
   }
 
   .frames {
