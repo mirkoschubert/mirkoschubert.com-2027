@@ -1,9 +1,10 @@
 import { currentLocale } from '@/config/current-locale'
+import { me, type Thing } from '@/config/structured-data'
 import { sanityFetch } from '@/sanity/fetch'
 import { localize } from '@/sanity/localize'
 import { PUBLICATIONS_QUERY } from '@/sanity/queries'
 
-/** Everybody Mirko wrote for, in the order he started */
+/** Everybody Mirko wrote for, those from the first years on top */
 export async function loadClients() {
   const locale = await currentLocale()
   const dates = new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : 'en-GB', {
@@ -28,6 +29,7 @@ export async function loadClients() {
               id: _id,
               title,
               url,
+              day: date ?? undefined,
               date: date ? dates.format(new Date(date)) : ''
             }
           : []
@@ -45,3 +47,16 @@ export function headlinesOf(clients: Client[]) {
     .filter((titles) => titles.length)
     .sort((a, b) => b.length - a.length)
 }
+
+export const describeArticles = (clients: Client[]): Thing[] =>
+  clients.flatMap(({ name, articles }) =>
+    articles.map(({ title, url, day }) => ({
+      '@type': 'Article',
+      headline: title,
+      url,
+      datePublished: day,
+      inLanguage: 'de',
+      author: me,
+      publisher: { '@type': 'Organization', name }
+    }))
+  )

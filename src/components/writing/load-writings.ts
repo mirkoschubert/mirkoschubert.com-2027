@@ -1,9 +1,14 @@
 import { toPlainText } from 'next-sanity'
 import { currentLocale } from '@/config/current-locale'
+import { type Locale, origins } from '@/config/locales'
+import { hrefOf } from '@/config/pages'
+import { roomOf } from '@/config/rooms'
+import { me, type Thing } from '@/config/structured-data'
 import { sanityFetch } from '@/sanity/fetch'
 import { localize } from '@/sanity/localize'
 import { WRITINGS_QUERY } from '@/sanity/queries'
 import type { WRITINGS_QUERY_RESULT } from '@/sanity/types.generated'
+import { texts } from '@/texts'
 import { openingOf } from './opening'
 
 export type Category = NonNullable<WRITINGS_QUERY_RESULT[number]['category']>
@@ -35,6 +40,7 @@ export async function loadWritings() {
         title,
         body,
         category: kind,
+        day: date ?? undefined,
         year: date?.slice(0, 4) ?? '',
         opening: openingOf(toPlainText(body.value), kind === 'poem')
       }
@@ -50,3 +56,17 @@ export function pickOpenings(writings: Writing[]) {
   )
   return picked.length ? picked : writings.slice(0, 1)
 }
+
+export const describeWritings = (
+  writings: Writing[],
+  locale: Locale
+): Thing[] =>
+  writings.map(({ id, title, body, category, day }) => ({
+    '@type': category === 'flash-fiction' ? 'ShortStory' : 'CreativeWork',
+    name: title.value,
+    genre: texts[locale].reader.kinds[category][0],
+    url: `${origins[locale]}${hrefOf(roomOf('writing'), locale)}#${id}`,
+    author: me,
+    datePublished: day,
+    inLanguage: body.lang ?? locale
+  }))

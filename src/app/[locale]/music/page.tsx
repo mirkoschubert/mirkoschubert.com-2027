@@ -3,7 +3,7 @@ import { Frame } from '@/components/frame/Frame'
 import { Header } from '@/components/frame/Header'
 import { Albums } from '@/components/music/Albums'
 import albumStyles from '@/components/music/Albums.module.css'
-import { loadAlbums } from '@/components/music/load-albums'
+import { describeAlbums, loadAlbums } from '@/components/music/load-albums'
 import { Piano } from '@/components/music/Piano'
 import { PlayerProvider } from '@/components/music/PlayerProvider'
 import { ExternalLink } from '@/components/text/ExternalLink'
@@ -22,7 +22,7 @@ export default async function MusicPage() {
   const albums = await loadAlbums()
 
   return (
-    <Frame page={room}>
+    <Frame page={room} content={describeAlbums(albums)}>
       <Header page={room} />
       <main id="content" tabIndex={-1}>
         <noscript>

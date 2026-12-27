@@ -1,4 +1,7 @@
 import { currentLocale } from '@/config/current-locale'
+import type { Locale } from '@/config/locales'
+import { origins } from '@/config/locales'
+import { me, type Thing } from '@/config/structured-data'
 import { sanityFetch } from '@/sanity/fetch'
 import { imageSource, sceneImage } from '@/sanity/image'
 import { localize, type LocalizedValue } from '@/sanity/localize'
@@ -9,6 +12,8 @@ import { describeSettings, shapeOf } from './camera'
 export interface Photo {
   id: string
   title: LocalizedValue<string>
+  /** Like "2014-12-08" */
+  day?: string
   /** Written out, like "8. Dezember 2014" */
   date: string
   year?: string
@@ -37,6 +42,7 @@ export async function loadPhotos() {
       {
         id: _id,
         title,
+        day: date ?? undefined,
         date: date ? dates.format(new Date(date)) : '',
         year: date?.slice(0, 4),
         settings: describeSettings(photo, locale === 'de'),
@@ -50,3 +56,14 @@ export async function loadPhotos() {
     ]
   })
 }
+
+export const describePhotos = (photos: Photo[], locale: Locale): Thing[] =>
+  photos.map(({ title, day, print }) => ({
+    '@type': 'ImageObject',
+    name: title.value,
+    dateCreated: day,
+    contentUrl: origins[locale] + print.large,
+    creator: me,
+    creditText: 'Mirko Schubert',
+    copyrightNotice: 'Mirko Schubert'
+  }))

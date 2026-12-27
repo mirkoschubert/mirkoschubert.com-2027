@@ -55,8 +55,8 @@ export function createHall(gfx: Gfx) {
       height = h
     },
 
-    step(seconds: number) {
-      time += seconds
+    step(seconds: number, still: boolean) {
+      if (!still) time += seconds
       state.day = approach(state.day, state.dayGoal, seconds, 6)
       state.pointer = approach(state.pointer, state.pointerGoal, seconds, 3)
     },

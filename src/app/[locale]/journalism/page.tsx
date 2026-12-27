@@ -3,7 +3,11 @@ import { Frame } from '@/components/frame/Frame'
 import { Header } from '@/components/frame/Header'
 import { ClientList } from '@/components/journalism/ClientList'
 import clientStyles from '@/components/journalism/ClientList.module.css'
-import { headlinesOf, loadClients } from '@/components/journalism/load-clients'
+import {
+  describeArticles,
+  headlinesOf,
+  loadClients
+} from '@/components/journalism/load-clients'
 import { Ticker } from '@/components/journalism/Ticker'
 import { currentLocale } from '@/config/current-locale'
 import { pageMetadata } from '@/config/metadata'
@@ -28,7 +32,7 @@ export default async function JournalismPage() {
     : []
 
   return (
-    <Frame page={room}>
+    <Frame page={room} content={describeArticles(clients)}>
       <Header page={room} />
       <main id="content" tabIndex={-1}>
         <noscript>

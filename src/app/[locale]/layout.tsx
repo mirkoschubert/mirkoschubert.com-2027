@@ -17,8 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await currentLocale()
   return {
     metadataBase: new URL(origins[locale]),
-    title: { template: '%s - Mirko Schubert', default: 'Mirko Schubert' },
-    description: texts[locale].claim
+    title: { template: '%s - Mirko Schubert', default: 'Mirko Schubert' }
   }
 }
 

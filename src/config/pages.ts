@@ -20,6 +20,10 @@ const neutralLight = '#f4efe6'
 export const home: SitePage = {
   path: { de: '', en: '' },
   name: { de: 'Mirko Schubert', en: 'Mirko Schubert' },
+  description: {
+    de: 'Mirko Schubert aus Hamburg entwickelt Software, macht Musik, fotografiert und schreibt. Projekte, Alben, Fotos, Texte und Artikel an einem Ort.',
+    en: 'Mirko Schubert from Hamburg builds software, makes music, takes photos and writes. Projects, albums, photos, texts and articles in one place.'
+  },
   palette: { bg: { dark: '#040405', light: '#e6e4e1' } },
   light: neutralLight
 }
@@ -27,6 +31,10 @@ export const home: SitePage = {
 export const about: SitePage = {
   path: { de: 'ueber-mich', en: 'about' },
   name: { de: 'Über mich', en: 'About me' },
+  description: {
+    de: 'Musiker seit dem 6. Lebensjahr, Entwickler seit 1995, Diplom-Musikpädagoge und IT-Journalist: wer Mirko Schubert ist und was wann entstanden ist.',
+    en: 'Musician since the age of 6, developer since 1995, music educator and IT journalist: who Mirko Schubert is and what was made when.'
+  },
   palette: neutral,
   light: neutralLight
 }
@@ -34,6 +42,10 @@ export const about: SitePage = {
 export const legalNotice: SitePage = {
   path: { de: 'impressum', en: 'legal-notice' },
   name: { de: 'Impressum', en: 'Legal notice' },
+  description: {
+    de: 'Impressum der Website von Mirko Schubert: Anschrift, Kontakt und Angaben gemäß §5 DDG.',
+    en: 'Legal notice for the website of Mirko Schubert: address, contact and information under §5 DDG.'
+  },
   palette: neutral,
   light: neutralLight
 }
@@ -41,6 +53,10 @@ export const legalNotice: SitePage = {
 export const privacy: SitePage = {
   path: { de: 'datenschutz', en: 'privacy' },
   name: { de: 'Datenschutz', en: 'Privacy' },
+  description: {
+    de: 'Welche Daten die Website von Mirko Schubert verarbeitet: Hosting, Inhalte, Statistik ohne Cookies. Und welche Rechte du hast.',
+    en: 'Which data the website of Mirko Schubert processes: hosting, content, statistics without cookies. And which rights you have.'
+  },
   palette: neutral,
   light: neutralLight
 }

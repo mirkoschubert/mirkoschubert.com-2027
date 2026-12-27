@@ -9,7 +9,11 @@ const components: PortableTextComponents = {
       if (/^https?:/.test(href)) {
         return <ExternalLink href={href}>{children}</ExternalLink>
       }
-      return <a href={href}>{children}</a>
+      // Nothing but known kinds of addresses, never "javascript:"
+      if (/^(mailto:|tel:|\/(?!\/)|#)/.test(href)) {
+        return <a href={href}>{children}</a>
+      }
+      return <>{children}</>
     }
   }
 }

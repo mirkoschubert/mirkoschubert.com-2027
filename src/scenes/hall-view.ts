@@ -224,14 +224,17 @@ export async function openHall({
         frame++
         rooms.forEach((room, i) => {
           if (still) {
-            if (room.settled === false) room.render()
+            if (room.settled === false) {
+              room.step(seconds, true)
+              room.render()
+            }
           } else if (i === open || (i + frame) % 2 === 0) {
             // The rooms take turns, only the open one moves in every frame
             room.step(i === open ? seconds : seconds * 2)
             room.render()
           }
         })
-        hall.step(seconds)
+        hall.step(seconds, still)
         return true
       },
 

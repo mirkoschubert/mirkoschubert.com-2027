@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { currentLocale } from '@/config/current-locale'
+import { me, type Thing } from '@/config/structured-data'
 import { sanityFetch } from '@/sanity/fetch'
 import { imageSource, sceneImage } from '@/sanity/image'
 import { localize } from '@/sanity/localize'
@@ -65,6 +66,18 @@ export async function loadProjects() {
     ]
   })
 }
+
+export const describeProjects = (projects: ProjectItem[]): Thing[] =>
+  projects.map(({ name, summary, year, stack, links, filters }) => ({
+    '@type': 'CreativeWork',
+    name: name.value,
+    description: summary?.value,
+    dateCreated: year ? String(year) : undefined,
+    keywords: stack || undefined,
+    url: links[0]?.href,
+    // Others took part in work for clients
+    [filters.includes('client') ? 'contributor' : 'creator']: me
+  }))
 
 /** The projects for the scene, with their pictures */
 export async function loadShowcase() {

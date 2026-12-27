@@ -25,7 +25,8 @@ export interface DoorContent {
 export interface DoorRoom {
   target: Target
   readonly settled?: boolean
-  step(seconds: number): void
+  /** "still" only lets it come to rest */
+  step(seconds: number, still?: boolean): void
   render(): void
   /** Frees the memory on the graphics card */
   dispose(): void
@@ -39,7 +40,7 @@ interface Setup {
   content: DoorContent
 }
 
-type RunningScene = Pick<Scene, 'step' | 'draw' | 'settled'>
+type RunningScene = Pick<Scene, 'draw'> & Pick<DoorRoom, 'step' | 'settled'>
 
 /** The rooms were tuned at this height */
 const TUNED_HEIGHT = 560
@@ -105,8 +106,9 @@ const builders: Record<string, (setup: Setup) => RunningScene | undefined> = {
       get settled() {
         return scene.settled
       },
-      step(seconds) {
-        time = (time + seconds) % PIANO_LOOP
+      step(seconds, still) {
+        // Standing still it holds the notes it plays, until the keys are at rest
+        if (!still) time = (time + seconds) % PIANO_LOOP
         scene.releaseAll()
         for (const { start, end, key } of notes) {
           if (start > time) break

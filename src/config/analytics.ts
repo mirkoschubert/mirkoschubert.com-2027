@@ -1,4 +1,4 @@
-import { origins } from './locales'
+import { origins } from './locales.ts'
 
 /** Self-hosted Umami, described in the privacy policy. Without both values no script is loaded. */
 const src = process.env.NEXT_PUBLIC_UMAMI_SRC

@@ -2,7 +2,10 @@ import { Footer } from '@/components/frame/Footer'
 import { Frame } from '@/components/frame/Frame'
 import { Header } from '@/components/frame/Header'
 import { Gallery } from '@/components/photography/Gallery'
-import { loadPhotos } from '@/components/photography/load-photos'
+import {
+  describePhotos,
+  loadPhotos
+} from '@/components/photography/load-photos'
 import roomStyles from '@/components/photography/Room.module.css'
 import { Tray } from '@/components/photography/Tray'
 import { currentLocale } from '@/config/current-locale'
@@ -23,7 +26,11 @@ export default async function PhotographyPage() {
   const photos = await loadPhotos()
 
   return (
-    <Frame page={room} className={roomStyles.room}>
+    <Frame
+      page={room}
+      className={roomStyles.room}
+      content={describePhotos(photos, locale)}
+    >
       <Header page={room} />
       <main id="content" tabIndex={-1}>
         <noscript>

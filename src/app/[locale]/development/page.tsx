@@ -1,4 +1,5 @@
 import {
+  describeProjects,
   loadProjects,
   loadShowcase
 } from '@/components/development/load-projects'
@@ -30,7 +31,7 @@ export default async function DevelopmentPage() {
   const firstYear = Math.min(...projects.flatMap(({ year }) => year ?? []))
 
   return (
-    <Frame page={room}>
+    <Frame page={room} content={describeProjects(projects)}>
       <Header page={room} />
       <main id="content" tabIndex={-1}>
         <Showcase projects={showcase} code={code} texts={t.showcase}>

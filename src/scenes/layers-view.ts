@@ -152,7 +152,7 @@ export async function openLayers({
           return
         }
         configure(state, {
-          target: [Math.min(0.565, 0.5 + (width - 880) / 8600), 0.53],
+          target: [Math.min(0.565, 0.5 + (width - 880) / 8600), 0.6],
           focal: 1.56,
           top: 0
         })

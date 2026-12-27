@@ -9,6 +9,6 @@ export async function GET(
 ) {
   const locale = (await params).locale as Locale
   return new Response(
-    `User-agent: *\nAllow: /\n\nSitemap: ${origins[locale]}/sitemap.xml\n`
+    `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origins[locale]}/sitemap.xml\n`
   )
 }

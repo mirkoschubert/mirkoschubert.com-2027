@@ -15,6 +15,11 @@ const databricks = (
     databricks.com/legal/privacynotice
   </ExternalLink>
 )
+const sanity = (
+  <ExternalLink href="https://www.sanity.io/legal/privacy">
+    sanity.io/legal/privacy
+  </ExternalLink>
+)
 const authority = (
   <ExternalLink href="https://datenschutz-hamburg.de">
     datenschutz-hamburg.de
@@ -92,14 +97,26 @@ const German = () => (
         Track&quot; an und du schaltest sie ein, zählt Umami dich nicht mit.
       </p>
     </Section>
-    <Section title="Bilder, Musik und Schriften">
+    <Section title="Inhalte aus Sanity">
       <p>
-        Die Inhalte pflege ich bei Sanity, einem Redaktionssystem aus den USA.
-        Mein Server holt sie dort ab und gibt sie an dich weiter. Dein Browser
-        spricht nicht mit Sanity, und deine IP-Adresse geht nicht dorthin.
-        Einzige Ausnahme ist mein eigener Arbeitsbereich unter{' '}
-        <code>/studio</code>, der für Besucher nicht gedacht ist.
+        Texte, Bilder und Musik verwalte ich mit Sanity, einem Redaktionssystem
+        von Sanity AS, Trondheimsveien 2K, 0560 Oslo, Norwegen, und Sanity US
+        Inc., 351 California Street, Suite 650, San Francisco, CA 94104, USA.
+        Mehr zu Sanity steht unter {sanity}.
       </p>
+      <p>
+        <strong>Daten von Besuchern gehen nicht an Sanity.</strong> Mein Server
+        holt die Inhalte dort ab und gibt sie an dich weiter, auch jedes Bild
+        und jeden Titel. Dein Browser spricht nicht mit Sanity, und Sanity
+        erfährt deine IP-Adresse nicht.
+      </p>
+      <p>
+        Einzige Ausnahme ist mein Arbeitsbereich unter <code>/studio</code>.
+        Dort pflege ich die Inhalte, für Besucher ist er nicht gedacht. Rufst du
+        ihn trotzdem auf, verbindet sich dein Browser direkt mit Sanity.
+      </p>
+    </Section>
+    <Section title="Schriften">
       <p>
         Alle Schriften liegen auf dem Server dieser Website. Es gibt keine
         Verbindung zu Google Fonts.
@@ -264,14 +281,26 @@ const English = () => (
         count you.
       </p>
     </Section>
-    <Section title="Pictures, music and fonts">
+    <Section title="Content from Sanity">
       <p>
-        I manage the content with Sanity, a content management system from the
-        USA. My server fetches it there and passes it on to you. Your browser
-        does not talk to Sanity, and your IP address is not sent there. The only
-        exception is my own workspace at <code>/studio</code>, which is not
-        meant for visitors.
+        I manage texts, pictures and music with Sanity, a content management
+        system by Sanity AS, Trondheimsveien 2K, 0560 Oslo, Norway, and Sanity
+        US Inc., 351 California Street, Suite 650, San Francisco, CA 94104, USA.
+        You can read more about Sanity at {sanity}.
       </p>
+      <p>
+        <strong>No data about visitors is sent to Sanity.</strong> My server
+        fetches the content there and passes it on to you, including every
+        picture and every track. Your browser does not talk to Sanity, and
+        Sanity does not learn your IP address.
+      </p>
+      <p>
+        The only exception is my workspace at <code>/studio</code>. That is
+        where I edit the content, it is not meant for visitors. If you open it
+        anyway, your browser connects to Sanity directly.
+      </p>
+    </Section>
+    <Section title="Fonts">
       <p>
         All fonts are stored on the server of this website. There is no
         connection to Google Fonts.

@@ -16,6 +16,8 @@ export interface SitePage {
   /** Public address without the leading slash. The English one is also the folder below app/[locale]. */
   path: Localized
   name: Localized
+  /** For search results and link previews */
+  description: Localized
   palette: Palette
   /** Colour of the light in this room */
   light: string
@@ -38,6 +40,10 @@ export const rooms: Room[] = [
   {
     path: { de: 'entwicklung', en: 'development' },
     name: { de: 'Entwicklung', en: 'Development' },
+    description: {
+      de: 'Websites und Software von Mirko Schubert: Aufträge mit WordPress und Breakdance, eigene Werkzeuge mit SvelteKit und Node.js, dazu Open Source.',
+      en: 'Websites and software by Mirko Schubert: client work with WordPress and Breakdance, tools built with SvelteKit and Node.js, and open source.'
+    },
     palette: { bg: { dark: '#070708', light: '#f4f4f4' } },
     light: '#dfe7f2',
     lightDeep: '#55606f',
@@ -50,6 +56,10 @@ export const rooms: Room[] = [
   {
     path: { de: 'musik', en: 'music' },
     name: { de: 'Musik', en: 'Music' },
+    description: {
+      de: 'Singles, eine EP und Alben von Mirko Schubert, von instrumentaler Klaviermusik bis zu eigenen Songs. Alle Titel lassen sich hier ganz anhören.',
+      en: 'Singles, an EP and albums by Mirko Schubert, from instrumental piano music to original songs. Listen to every track in full.'
+    },
     palette: { bg: { dark: '#060606', light: '#f1f0ee' } },
     light: '#ffa04f',
     lightDeep: '#14685c',
@@ -58,6 +68,10 @@ export const rooms: Room[] = [
   {
     path: { de: 'fotografie', en: 'photography' },
     name: { de: 'Fotografie', en: 'Photography' },
+    description: {
+      de: 'Landschaft, Natur und Stadt: Fotos von Mirko Schubert, mit Aufnahmedatum und Kameraeinstellungen.',
+      en: 'Landscape, nature and city: photos by Mirko Schubert, with the date they were taken and the camera settings.'
+    },
     palette: {
       bg: { dark: '#180302', light: '#edece9' },
       fg: { dark: '#ffbfae', light: '#171314' },
@@ -71,6 +85,10 @@ export const rooms: Room[] = [
   {
     path: { de: 'texte', en: 'writing' },
     name: { de: 'Texte', en: 'Writing' },
+    description: {
+      de: 'Gedichte und Flash Fiction von Mirko Schubert. Alle Texte stehen hier vollständig zum Lesen.',
+      en: 'Poems and flash fiction by Mirko Schubert. Every text is here to read in full.'
+    },
     palette: {
       bg: { dark: '#0c0a09', light: '#f2f1ee' },
       fg: { dark: '#f3ece1', light: '#191713' },
@@ -84,6 +102,10 @@ export const rooms: Room[] = [
   {
     path: { de: 'journalismus', en: 'journalism' },
     name: { de: 'Journalismus', en: 'Journalism' },
+    description: {
+      de: 'Von 2009 bis 2015 schrieb Mirko Schubert für neun Auftraggeber über IT und Unterhaltungselektronik, darunter netzwelt.de und teltarif.de.',
+      en: 'From 2009 to 2015 Mirko Schubert wrote about IT and consumer electronics for nine clients, among them netzwelt.de and teltarif.de.'
+    },
     palette: {
       bg: { dark: '#070708', light: '#f1f1f1' },
       fg: { dark: '#eef1f5', light: '#131416' },

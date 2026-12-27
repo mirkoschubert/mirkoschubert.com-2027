@@ -2,7 +2,11 @@ import { Footer } from '@/components/frame/Footer'
 import { Frame } from '@/components/frame/Frame'
 import { Header } from '@/components/frame/Header'
 import { Lamp } from '@/components/writing/Lamp'
-import { loadWritings, pickOpenings } from '@/components/writing/load-writings'
+import {
+  describeWritings,
+  loadWritings,
+  pickOpenings
+} from '@/components/writing/load-writings'
 import readerStyles from '@/components/writing/Reader.module.css'
 import { Writings } from '@/components/writing/Writings'
 import { currentLocale } from '@/config/current-locale'
@@ -20,7 +24,7 @@ export default async function WritingPage() {
   const writings = await loadWritings()
 
   return (
-    <Frame page={room}>
+    <Frame page={room} content={describeWritings(writings, locale)}>
       <Header page={room} />
       <main id="content" tabIndex={-1}>
         <noscript>

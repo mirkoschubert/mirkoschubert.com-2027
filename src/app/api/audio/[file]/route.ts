@@ -44,6 +44,8 @@ export async function GET(
     'Cache-Control',
     source.ok ? 'public, max-age=31536000, immutable' : 'no-store'
   )
+  // Other websites cannot embed the tracks at our expense
+  headers.set('Cross-Origin-Resource-Policy', 'same-origin')
   return new Response(source.body, { status: source.status, headers })
 }
 

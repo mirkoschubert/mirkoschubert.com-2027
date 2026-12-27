@@ -1,4 +1,5 @@
 import { currentLocale } from '@/config/current-locale'
+import { me, type Thing } from '@/config/structured-data'
 import { sanityFetch } from '@/sanity/fetch'
 import { imageSource } from '@/sanity/image'
 import { localize } from '@/sanity/localize'
@@ -40,6 +41,8 @@ export async function loadAlbums() {
       {
         id: _id,
         title,
+        type,
+        year: released,
         colors,
         /** Like "Album, 2012." */
         kind: [type && t.types[type], released].filter(Boolean).join(', '),
@@ -69,3 +72,31 @@ export async function loadAlbums() {
     ]
   })
 }
+
+const releaseTypes = {
+  single: 'SingleRelease',
+  ep: 'EPRelease',
+  album: 'AlbumRelease'
+}
+
+export const describeAlbums = (
+  albums: Awaited<ReturnType<typeof loadAlbums>>
+): Thing[] =>
+  albums.map(({ title, type, year, description, links, tracks }) => ({
+    '@type': 'MusicAlbum',
+    name: title,
+    byArtist: me,
+    datePublished: year || undefined,
+    albumReleaseType: type
+      ? `https://schema.org/${releaseTypes[type]}`
+      : undefined,
+    description: description?.value,
+    sameAs: links.map(({ href }) => href),
+    numTracks: tracks.length,
+    track: tracks.map(({ title, seconds }) => ({
+      '@type': 'MusicRecording',
+      name: title,
+      byArtist: me,
+      duration: seconds ? `PT${Math.round(seconds)}S` : undefined
+    }))
+  }))
