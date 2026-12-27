@@ -3,7 +3,15 @@ import type { Locale } from './locales.ts'
 
 export const contact = {
   email: 'office@mirkoschubert.de',
-  github: 'https://github.com/mirkoschubert'
+  github: 'https://github.com/mirkoschubert',
+  phone: '+49 174 6057248',
+  address: [
+    'Mirko Schubert',
+    'c/o Autorenglück #96619',
+    'Albert-Einstein-Str. 47',
+    '02977 Hoyerswerda'
+  ],
+  pgp: '0E47 02A9 E550 6C4D 35CD 3523 1411 0F3D 8B09 7056'
 }
 
 const neutral: Palette = { bg: { dark: '#070707', light: '#f1f0ee' } }

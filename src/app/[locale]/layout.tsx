@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import type { ReactNode } from 'react'
 import { NEW_TAB_HINT } from '@/components/text/ExternalLink'
+import { analytics } from '@/config/analytics'
 import { currentLocale } from '@/config/current-locale'
 import { locales, origins } from '@/config/locales'
 import { texts } from '@/texts'
@@ -42,6 +44,15 @@ export default async function RootLayout({
         <span id={NEW_TAB_HINT} hidden>
           {texts[locale].newTab}
         </span>
+        {analytics && (
+          <Script
+            src={analytics.src}
+            data-website-id={analytics.websiteId}
+            data-domains={analytics.domains}
+            data-do-not-track="true"
+            data-exclude-search="true"
+          />
+        )}
       </body>
     </html>
   )

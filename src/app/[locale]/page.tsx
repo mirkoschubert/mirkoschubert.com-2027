@@ -34,13 +34,17 @@ export default async function StartPage() {
         <Doors />
       </main>
       <footer className={styles.footer}>
-        <Link href={hrefOf(about, locale)}>{about.name[locale]}</Link>
-        <ExternalLink href={contact.github}>GitHub</ExternalLink>
+        <Link className={styles.phone} href={hrefOf(about, locale)}>
+          {about.name[locale]}
+        </Link>
+        <ExternalLink className={styles.phone} href={contact.github}>
+          GitHub
+        </ExternalLink>
         <Link href={hrefOf(legalNotice, locale)}>
           {legalNotice.name[locale]}
         </Link>
         <Link href={hrefOf(privacy, locale)}>{privacy.name[locale]}</Link>
-        <a className={styles.mail} href={`mailto:${contact.email}`}>
+        <a className={styles.phone} href={`mailto:${contact.email}`}>
           {contact.email}
         </a>
       </footer>

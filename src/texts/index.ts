@@ -23,7 +23,10 @@ const de = {
   notFound: 'Nicht gefunden',
   notFoundText: 'Diese Seite gibt es nicht.',
   toStart: 'Zur Startseite',
-  textPending: 'Der Text folgt.',
+  legal: {
+    notice: 'Angaben gemäß §5 DDG',
+    privacy: 'Was diese Website über dich erfährt, und was nicht.'
+  },
   counts: {
     development: 'Projekte',
     music: 'Titel',
@@ -180,7 +183,10 @@ const en: Texts = {
   notFound: 'Not found',
   notFoundText: 'This page does not exist.',
   toStart: 'To the start page',
-  textPending: 'The text will follow.',
+  legal: {
+    notice: 'Information under §5 of the German Digital Services Act (DDG)',
+    privacy: 'What this website learns about you, and what it does not.'
+  },
   counts: {
     development: 'projects',
     music: 'tracks',

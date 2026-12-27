@@ -1,0 +1,156 @@
+/* How far the slats let light through. Registered, so that it can be animated. */
+@property --open {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.wall {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(520px, 74svh, 760px);
+  padding: 130px var(--pad) 0;
+}
+
+/* The wall around the light, it fades into the page on all sides */
+.wall::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -140px;
+  background: radial-gradient(
+    ellipse 52% 56% at 79% 44%,
+    light-dark(#cdc7bb, #2b2723),
+    light-dark(#dedad1, #151311) 48%,
+    var(--bg)
+  );
+}
+
+.title {
+  position: relative;
+}
+
+.title h1 {
+  font-size: clamp(56px, 13vw, 230px);
+  font-weight: 600;
+  font-stretch: 46%;
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+}
+
+.title p {
+  max-width: 24em;
+  margin-top: 26px;
+  font-size: clamp(18px, 1.45vw, 23px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.light {
+  position: absolute;
+  top: 118px;
+  right: clamp(40px, 7vw, 150px);
+  width: min(27vw, 470px);
+  aspect-ratio: 4 / 5;
+  transform: skew(-9deg, 7deg);
+  animation: rise 1.4s ease-out backwards;
+}
+
+.haze,
+.sharp {
+  position: absolute;
+  inset: 0;
+}
+
+.haze {
+  filter: blur(38px);
+  opacity: 0.45;
+}
+
+.sharp {
+  filter: blur(2.5px);
+}
+
+/*
+ * One light behind the whole window, brighter towards the lower left. The masks cut
+ * out the bars between two columns and three rows, and the slats: six per row, so
+ * that they never leave a sliver next to a bar.
+ */
+.panes {
+  --bars:
+    repeating-linear-gradient(90deg, #000 0 47.7%, transparent 47.7% 52.3%),
+    repeating-linear-gradient(#000 0 31.07%, transparent 31.07% 34.465%);
+
+  height: 100%;
+  background: linear-gradient(
+    200deg,
+    light-dark(#fbf3e2, #93846c),
+    light-dark(#fffefa, #fff4de) 85%
+  );
+  mask: var(--bars);
+  mask-composite: intersect;
+}
+
+.wall[data-blinds='true'] .panes {
+  --slat: 5.744%;
+
+  mask:
+    var(--bars),
+    repeating-linear-gradient(
+      #000 0 calc(var(--slat) * var(--open)),
+      transparent calc(var(--slat) * (var(--open) + 0.04)) var(--slat)
+    );
+  mask-composite: intersect;
+}
+
+.wall[data-blinds='true'] .light {
+  --open: 0.46;
+
+  transition: --open 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+  animation:
+    rise 1.4s ease-out backwards,
+    close 1.9s 0.7s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+
+.wall[data-blinds='true'] .light:hover {
+  --open: 0.1;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes close {
+  from {
+    --open: 0.96;
+  }
+}
+
+@media (max-width: 860px) {
+  .wall {
+    min-height: 0;
+    padding-top: 92px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .light {
+    position: relative;
+    top: 0;
+    right: 0;
+    align-self: flex-end;
+    width: min(56vw, 280px);
+    margin: 14px 26px 40px 0;
+  }
+
+  .title h1 {
+    font-size: clamp(56px, 19.5vw, 130px);
+  }
+
+  .title p {
+    margin-top: 18px;
+  }
+}

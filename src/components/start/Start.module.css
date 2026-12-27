@@ -154,7 +154,38 @@
   opacity: 1;
 }
 
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}
+
 @media (min-width: 861px) {
+  /* A small label in the corner, like the credit line on a photo */
+  .footer {
+    position: absolute;
+    z-index: 2;
+    bottom: 18px;
+    left: clamp(20px, 3.35%, 64px);
+    display: flex;
+    gap: 14px;
+    padding: 0 10px;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    font-size: 14px;
+  }
+
+  .footer a {
+    min-height: 28px;
+  }
+
+  .footer .phone {
+    display: none;
+  }
+
   .count {
     white-space: nowrap;
   }
@@ -247,11 +278,14 @@
   }
 
   .footer {
-    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
     padding: 6px var(--pad) 26px;
+    font-size: 16px;
   }
 
-  .mail {
-    margin-left: 0;
+  .footer a {
+    min-height: 44px;
   }
 }
