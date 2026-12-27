@@ -4,6 +4,8 @@ const de = {
   claim:
     'Ich entwickle Software, mache Musik, fotografiere und schreibe. Jede Tür führt in einen eigenen Raum.',
   areas: 'Bereiche',
+  menu: 'Menü',
+  closeMenu: 'Schließen',
   skip: 'Zum Inhalt springen',
   lightOn: 'Licht an',
   lightOff: 'Licht aus',
@@ -67,6 +69,8 @@ const en: Texts = {
   claim:
     'I build software, make music, take photos and write. Every door leads to a room of its own.',
   areas: 'Areas',
+  menu: 'Menu',
+  closeMenu: 'Close',
   skip: 'Skip to content',
   lightOn: 'Lights on',
   lightOff: 'Lights off',

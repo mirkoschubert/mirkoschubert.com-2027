@@ -63,6 +63,11 @@
   box-shadow: none;
 }
 
+.switches {
+  display: flex;
+  gap: inherit;
+}
+
 @media (max-width: 860px) {
   .header {
     flex-wrap: wrap;
@@ -71,27 +76,13 @@
     padding-top: 12px;
   }
 
-  /* Language and light sit on the right, whatever comes before them */
-  .header > :nth-last-child(2) {
+  /* Start page: language and light sit on the right, whatever comes before them */
+  .header > :nth-last-child(2):not(.switches) {
     margin-left: auto;
   }
 
-  .nav {
-    order: 5;
-    flex: 0 0 calc(100% + 2 * var(--pad));
-    margin: 0 calc(-1 * var(--pad));
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .nav ul {
-    gap: 20px;
-    width: max-content;
-    padding: 0 var(--pad);
-  }
-
-  /* The scroll container would clip an outline outside the link */
-  .nav a:focus-visible {
-    outline-offset: -2px;
+  .nav,
+  .switches {
+    display: none;
   }
 }

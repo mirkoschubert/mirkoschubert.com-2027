@@ -1,0 +1,137 @@
+.menu {
+  display: none;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 500;
+  font-stretch: 78%;
+}
+
+/* Two bars, crossed while the menu is open */
+.bars,
+.cross {
+  position: relative;
+  width: 24px;
+  height: 10px;
+}
+
+.bars::before,
+.bars::after,
+.cross::before,
+.cross::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: currentColor;
+}
+
+.bars::before {
+  top: 0;
+}
+
+.bars::after {
+  bottom: 0;
+}
+
+.cross::before,
+.cross::after {
+  top: 4px;
+}
+
+.cross::before {
+  transform: rotate(45deg);
+}
+
+.cross::after {
+  transform: rotate(-45deg);
+}
+
+.panel {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 84px var(--pad) max(24px, env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.panel[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.panel::backdrop {
+  background: transparent;
+}
+
+/* Right where the button to open it was */
+.close {
+  position: absolute;
+  top: 12px;
+  right: var(--pad);
+}
+
+.panel li {
+  border-bottom: 1px solid var(--line);
+}
+
+.panel li a {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  font-size: 38px;
+  font-weight: 600;
+  font-stretch: 56%;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+/* The same mark as in the wide header: a line in the light of the room */
+.panel [aria-current]::after {
+  content: '';
+  width: 28px;
+  height: 3px;
+  margin-left: 16px;
+  background: var(--glow-color);
+  box-shadow: 0 0 16px 1px var(--glow-color);
+}
+
+:global([data-light='on']) .panel [aria-current]::after {
+  background: var(--fg);
+  box-shadow: none;
+}
+
+.switches {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+:global(html):has(.panel[open]) {
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .menu {
+    display: block;
+    margin-left: auto;
+  }
+}
+
+/* A phone held sideways has little height */
+@media (max-height: 560px) {
+  .panel li a {
+    min-height: 44px;
+    font-size: 26px;
+  }
+}
