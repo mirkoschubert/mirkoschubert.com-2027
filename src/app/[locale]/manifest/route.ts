@@ -36,9 +36,17 @@ export async function GET(
         purpose: 'maskable'
       }
     ],
-    shortcuts: rooms.map((room) => ({
+    // No platform promises to show more than four
+    shortcuts: rooms.slice(0, 4).map((room) => ({
       name: room.name[locale],
-      url: hrefOf(room, locale)
+      url: hrefOf(room, locale),
+      icons: [
+        {
+          src: `/app-icons/${room.path.en}.png`,
+          sizes: '96x96',
+          type: 'image/png'
+        }
+      ]
     })),
     screenshots: [
       {
