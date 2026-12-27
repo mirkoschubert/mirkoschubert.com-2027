@@ -1,0 +1,140 @@
+/* Always dark, whatever the light switch says */
+.footer {
+  --fg: #efedea;
+  --muted: #aba8a4;
+
+  position: relative;
+  margin-top: 110px;
+  background: #020203;
+  color: var(--fg);
+  color-scheme: dark;
+}
+
+.door {
+  --glow: color-mix(in srgb, var(--glow-color) 34%, transparent);
+
+  position: relative;
+  display: block;
+  height: 330px;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.gap {
+  position: absolute;
+  top: 44px;
+  right: 23%;
+  width: 9px;
+  height: 176px;
+  background: var(--glow-color);
+  box-shadow:
+    0 0 34px 3px var(--glow-color),
+    0 0 130px 22px var(--glow);
+  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Light falling through the gap onto the floor */
+.door::after {
+  content: '';
+  position: absolute;
+  top: 220px;
+  right: calc(23% - 150px);
+  width: 310px;
+  height: 110px;
+  background: linear-gradient(var(--glow), transparent);
+  clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%);
+  filter: blur(7px);
+  opacity: 0.9;
+}
+
+.door:hover .gap {
+  width: 60px;
+}
+
+.door:focus-visible {
+  outline-offset: -6px;
+}
+
+.label {
+  position: absolute;
+  top: 62px;
+  left: var(--pad);
+  color: #bdbab6;
+  font-size: 20px;
+}
+
+.room {
+  position: absolute;
+  top: 88px;
+  left: var(--pad);
+  font-size: clamp(60px, 9.4vw, 168px);
+  font-weight: 600;
+  font-stretch: 46%;
+  line-height: 1;
+  letter-spacing: -0.014em;
+  white-space: nowrap;
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 60px;
+  padding: 34px var(--pad) 40px;
+  border-top: 1px solid #242425;
+}
+
+.end p {
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+
+.mail {
+  font-size: clamp(23px, 2.5vw, 40px);
+  font-weight: 540;
+  font-stretch: 88%;
+  line-height: 1.15;
+  letter-spacing: -0.018em;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 860px) {
+  .footer {
+    margin-top: 70px;
+  }
+
+  .door {
+    height: 250px;
+  }
+
+  .gap {
+    top: 24px;
+    right: 15%;
+    height: 130px;
+  }
+
+  .door::after {
+    top: 154px;
+    right: calc(15% - 150px);
+  }
+
+  .label {
+    top: 36px;
+  }
+
+  .room {
+    top: 66px;
+  }
+}

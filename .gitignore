@@ -1,0 +1,28 @@
+# Dependencies
+node_modules
+
+# Next.js
+/.next
+/out
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# Vercel
+.vercel
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Sanity Studio build artifacts
+studio/dist
+studio/.sanity
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

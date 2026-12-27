@@ -1,0 +1,167 @@
+.start {
+  --height: max(100svh, 600px);
+  --door-top: max(116px, var(--height) * 0.145);
+  --door-bottom: max(196px, var(--height) * 0.236);
+
+  height: var(--height);
+}
+
+.name {
+  font-size: clamp(26px, 2.5vw, 46px);
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.claim {
+  max-width: 35em;
+  margin-left: auto;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+
+.about {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 500;
+  font-stretch: 78%;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.about:hover {
+  text-decoration: underline;
+}
+
+.main,
+.doors,
+.doors ul {
+  height: 100%;
+}
+
+.door {
+  --gap: 1.53%;
+  --width: calc((93.3% - (var(--count) - 1) * var(--gap)) / var(--count));
+
+  position: absolute;
+  top: var(--door-top);
+  bottom: 112px;
+  left: calc(3.35% + var(--index) * (var(--width) + var(--gap)));
+  width: var(--width);
+  text-decoration: none;
+}
+
+.door::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: calc(var(--door-bottom) - 112px);
+  left: 0;
+  background: linear-gradient(var(--light), var(--deep));
+}
+
+.door:focus-visible {
+  outline-offset: 2px;
+}
+
+.room {
+  position: absolute;
+  top: calc(100% - var(--door-bottom) + 112px + 14px);
+  left: 0;
+  font-size: calc(clamp(26px, 3.15vw, 60px) * 5 / var(--count));
+  font-weight: 600;
+  font-stretch: 50%;
+  line-height: 1.08;
+  letter-spacing: -0.006em;
+  white-space: nowrap;
+}
+
+.door:hover .room {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.footer {
+  position: absolute;
+  right: var(--pad);
+  bottom: 16px;
+  left: var(--pad);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  font-size: 16px;
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}
+
+.mail {
+  margin-left: auto;
+}
+
+@media (max-width: 860px) {
+  .start {
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .claim {
+    order: 5;
+    flex: 0 0 100%;
+    margin: 4px 0 0;
+    font-size: 16px;
+    text-wrap: pretty;
+  }
+
+  .about {
+    display: none;
+  }
+
+  .main,
+  .doors,
+  .doors ul {
+    height: auto;
+  }
+
+  .doors {
+    padding: 152px var(--pad) 10px;
+  }
+
+  .door {
+    position: static;
+    display: block;
+    width: auto;
+    padding: 12px 0 13px;
+    border-top: 1px solid var(--line);
+  }
+
+  .door::before {
+    display: none;
+  }
+
+  .room {
+    position: static;
+    font-size: 38px;
+    font-stretch: 56%;
+  }
+
+  .footer {
+    position: static;
+    padding: 6px var(--pad) 26px;
+  }
+
+  .mail {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,38 @@
+import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
+import { currentLocale } from '@/config/current-locale'
+import { locales, origins } from '@/config/locales'
+import { texts } from '@/texts'
+import { applyLight } from '../apply-light'
+import { literata, robotoFlex, robotoMono } from '../fonts'
+import '../globals.css'
+
+export const dynamicParams = false
+export const generateStaticParams = () => locales.map((locale) => ({ locale }))
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await currentLocale()
+  return {
+    metadataBase: new URL(origins[locale]),
+    title: { template: '%s - Mirko Schubert', default: 'Mirko Schubert' },
+    description: texts[locale].claim
+  }
+}
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await currentLocale()
+
+  return (
+    <html
+      lang={locale}
+      data-light="off"
+      className={`${robotoFlex.variable} ${literata.variable} ${robotoMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: applyLight }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  )
+}
