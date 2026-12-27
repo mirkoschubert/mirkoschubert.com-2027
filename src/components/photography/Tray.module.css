@@ -1,0 +1,150 @@
+.hero {
+  --room: 55vw;
+
+  position: relative;
+  height: 900px;
+}
+
+/* Lies where the paper letters appear, and gives way to them */
+.hero h1 {
+  position: absolute;
+  top: 0;
+  left: var(--pad);
+  padding-top: 122px;
+  /* A letter is less than 0.178 em wide after squeezing */
+  font-size: calc(var(--room) / (var(--letters) * 0.178));
+  font-weight: 470;
+  font-stretch: 50%;
+  line-height: 1;
+  white-space: nowrap;
+  transform: scaleX(0.66);
+  transform-origin: left;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+.running h1 {
+  opacity: 0;
+}
+
+.stage {
+  --gap-position: 70%;
+
+  position: absolute;
+  inset: 0;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  touch-action: pan-y;
+  transition: opacity 0.9s;
+}
+
+.running .stage canvas {
+  opacity: 1;
+}
+
+/* Without the scene: the print on its own */
+.flat {
+  position: absolute;
+  top: 26%;
+  right: var(--pad);
+  height: 52%;
+  padding: 15px;
+  background: var(--paper);
+  transform: rotate(-2.6deg);
+}
+
+.below {
+  position: absolute;
+  right: var(--pad);
+  bottom: 44px;
+  left: var(--pad);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+  pointer-events: none;
+}
+
+.hint {
+  width: min(330px, 30vw);
+}
+
+.print {
+  margin-left: auto;
+  text-align: right;
+}
+
+.print h2 {
+  font-size: clamp(28px, 2.6vw, 46px);
+  font-weight: 600;
+  font-stretch: 58%;
+  line-height: 1.08;
+}
+
+.print p {
+  margin: 2px 0 14px;
+  font-size: 16px;
+}
+
+.print button {
+  min-height: 48px;
+  padding: 0 20px;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.print button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    --room: calc(100vw - 2 * var(--pad));
+
+    height: 806px;
+  }
+
+  .hero h1 {
+    padding-top: 108px;
+  }
+
+  .stage {
+    --gap-position: 50%;
+  }
+
+  .flat {
+    top: 40%;
+    right: 50%;
+    height: auto;
+    width: 86%;
+    max-width: 420px;
+    padding: 12px;
+    transform: translateX(50%) rotate(-2.6deg);
+  }
+
+  .below {
+    bottom: 26px;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .hint {
+    width: auto;
+  }
+
+  .print {
+    margin-left: 0;
+    text-align: left;
+  }
+}

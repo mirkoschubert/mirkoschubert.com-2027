@@ -33,6 +33,13 @@ export default async function MusicPage() {
           <Piano title={room.name[locale]} texts={t.piano}>
             <h1>{room.name[locale]}</h1>
           </Piano>
+          <p className={albumStyles.label}>
+            <span>
+              {t.albums.label}{' '}
+              <a href="https://musikuss-records.com">MUSIKUSS RECORDS</a>
+              {t.albums.labelNote}
+            </span>
+          </p>
           <Albums albums={albums} />
         </PlayerProvider>
         <p className={albumStyles.credit}>

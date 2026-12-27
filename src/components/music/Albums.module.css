@@ -1,8 +1,28 @@
+.label {
+  padding: 56px var(--pad) 0;
+  font-size: clamp(20px, 1.8vw, 27px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.label a {
+  font-weight: 600;
+}
+
+.label span {
+  grid-column: 6 / 13;
+  max-width: 28em;
+}
+
+.label,
 .album {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 0 clamp(16px, 1.7vw, 32px);
+}
+
+.album {
+  position: relative;
   padding: 92px var(--pad) 0;
 }
 
@@ -163,6 +183,11 @@
 }
 
 @media (max-width: 860px) {
+  .label {
+    display: block;
+    padding-top: 40px;
+  }
+
   .album {
     display: block;
     padding-top: 76px;

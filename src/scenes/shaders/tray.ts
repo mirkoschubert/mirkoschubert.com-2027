@@ -133,6 +133,8 @@ void main(){
   float ld = box(hit-lp, uLamp.zw)-uLamp.w*1.4;
   float sp = smoothstep(11.*uScale, -7.*uScale, ld) + .20*exp(-max(ld, 0.)/(34.*uScale)) +
     .07*exp(-max(ld, 0.)/(120.*uScale));
+  /* The lamp must not outshine the letters */
+  sp *= 1.-.9*tm;
   float fr = .030 + .97*pow(1.-n.z, 5.)*4.;
   float sheen = clamp((-g.y*.9-g.x*.5), 0., 1.)*.10;
   float R = L*lit*1.34 + sp*1.55 + sheen*fall + fr*.05;

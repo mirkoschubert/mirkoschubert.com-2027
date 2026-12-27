@@ -53,3 +53,16 @@ export const ALBUMS_QUERY =
     "file": audioFile.asset->sha1hash
   }
 }`)
+
+export const PHOTOS_QUERY =
+  defineQuery(`*[_type == "photo" && defined(image.asset)] | order(date desc, _createdAt desc) {
+  _id,
+  title,
+  date,
+  lens,
+  aperture,
+  shutter,
+  iso,
+  image{ asset, crop, hotspot },
+  "size": image.asset->metadata.dimensions{ width, height }
+}`)

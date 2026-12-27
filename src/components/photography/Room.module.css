@@ -1,0 +1,4 @@
+.room {
+  --safelight: light-dark(#c01d12, #ff5a3e);
+  --paper: light-dark(#fdfdfb, #ff7c62);
+}

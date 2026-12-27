@@ -1,0 +1,405 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 60px;
+  padding: 0 var(--pad);
+}
+
+.head h2 {
+  font-size: clamp(44px, 5.9vw, 108px);
+  font-weight: 600;
+  font-stretch: 50%;
+  line-height: 0.94;
+  letter-spacing: -0.012em;
+}
+
+.head p {
+  width: 22em;
+  max-width: 100%;
+}
+
+/* Under the safelight there is only red and black */
+.printed {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--safelight);
+  transition: background-color 0.35s;
+}
+
+.printed img {
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.24) brightness(1.02);
+  mix-blend-mode: multiply;
+}
+
+.colored,
+:global([data-light='on']) .printed,
+.sheet:hover .printed,
+.sheet:focus-visible .printed {
+  background: #fff;
+}
+
+.colored img,
+:global([data-light='on']) .printed img,
+.sheet:hover .printed img,
+.sheet:focus-visible .printed img {
+  filter: none;
+  mix-blend-mode: normal;
+}
+
+/* The line */
+.line {
+  padding-top: 80px;
+}
+
+.track {
+  --unit: 384px;
+  --depth: 62px;
+
+  height: 664px;
+  margin-top: 8px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.track[data-pulled] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.sheets {
+  position: relative;
+  display: flex;
+  gap: 78px;
+  align-items: flex-start;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  padding: 0 48px;
+}
+
+.sheets svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 160px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sheets path {
+  fill: none;
+  stroke: light-dark(#3a3634, var(--safelight));
+  stroke-width: 1.6;
+  opacity: 0.75;
+}
+
+.sheet {
+  position: relative;
+  flex: none;
+  margin-top: calc(34px + var(--depth) * var(--sag));
+  padding: 15px;
+  background: var(--paper);
+  box-shadow: 0 26px 50px -14px
+    light-dark(rgb(40 30 25 / 0.42), rgb(0 0 0 / 0.72));
+  rotate: -0.6deg;
+  transform-origin: 50% 8px;
+  transition: background-color 0.5s;
+  cursor: inherit;
+}
+
+.sheet:nth-child(odd) {
+  rotate: 0.5deg;
+}
+
+.sheet .printed {
+  width: auto;
+  height: calc(var(--unit) * var(--size));
+  aspect-ratio: var(--shape);
+}
+
+.peg {
+  position: absolute;
+  z-index: 2;
+  top: -14px;
+  left: 50%;
+  width: 13px;
+  height: 44px;
+  margin-left: -6.5px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    light-dark(#8b7350, #7a150b),
+    light-dark(#e6cfa4, #ff9b84) 38%,
+    light-dark(#c9ab78, #d8412b) 60%,
+    light-dark(#7d6542, #5f0f07)
+  );
+}
+
+.peg::after {
+  position: absolute;
+  top: 17px;
+  right: -2px;
+  left: -2px;
+  height: 5px;
+  border-radius: 2px;
+  background: rgb(20 3 2 / 0.55);
+  content: '';
+}
+
+/* The contact sheet, film stays dark in any light */
+.contact {
+  padding-top: 84px;
+}
+
+.film {
+  --film: light-dark(#0f0e0f, #0b0101);
+  --hole: light-dark(#4d4a4a, #4a0d08);
+  --loupe: 132px;
+
+  position: relative;
+  margin: 34px var(--pad) 0;
+  padding: 14px 14px 4px;
+  background: var(--film);
+  color: light-dark(#efeceb, var(--safelight));
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.strip {
+  padding-bottom: 14px;
+}
+
+.strip::before,
+.strip::after {
+  display: block;
+  height: 9px;
+  margin: 0 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--hole) 0 11px,
+    transparent 11px 26px
+  );
+  content: '';
+}
+
+.edge {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 2px;
+  font-size: 16px;
+  font-weight: 560;
+  font-stretch: 70%;
+  line-height: 1;
+}
+
+.frames {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+
+/* Tall photos lie on their side, as on real film */
+.tall .printed {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 66.67%;
+  height: 150%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.blank {
+  background: #040000;
+  box-shadow: inset 0 0 0 1px var(--hole);
+}
+
+.caption {
+  display: block;
+  min-height: 32px;
+  padding: 6px 1px 8px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 480;
+  font-stretch: 61%;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loupe,
+.ring {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.film[data-loupe] .loupe,
+.film[data-loupe] .ring {
+  visibility: visible;
+}
+
+/* The same sheet once more, larger and in white light */
+.loupe {
+  --film: #0f0e0f;
+  --hole: #55504f;
+
+  position: absolute;
+  inset: 0;
+  color: #efeceb;
+  clip-path: circle(var(--loupe) at var(--loupe-x) var(--loupe-y));
+}
+
+.loupe > div {
+  position: absolute;
+  inset: 0;
+  padding: 14px 14px 4px;
+  background: var(--film);
+  transform: scale(2.05);
+  transform-origin: var(--loupe-x) var(--loupe-y);
+}
+
+.ring {
+  position: absolute;
+  top: var(--loupe-y);
+  left: var(--loupe-x);
+  width: calc(var(--loupe) * 2);
+  height: calc(var(--loupe) * 2);
+  margin: calc(var(--loupe) * -1) 0 0 calc(var(--loupe) * -1);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 24%,
+    rgb(255 255 255 / 0.2),
+    transparent 34%
+  );
+  box-shadow:
+    0 0 0 7px #151011,
+    0 0 0 8.5px #5d4a46,
+    0 18px 46px 8px rgb(0 0 0 / 0.62),
+    inset 0 0 26px 4px rgb(0 0 0 / 0.45);
+}
+
+/* One photo up close */
+.viewer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 40px var(--pad);
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.viewer[open] {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 3.4vw, 64px);
+}
+
+.viewer::backdrop {
+  background: none;
+}
+
+.viewer figure {
+  flex: none;
+  width: min(64vw, (100vh - 124px) * var(--shape) + 44px);
+  padding: 22px;
+  background: #fdfdfb;
+}
+
+.viewer figure .printed {
+  height: auto;
+  aspect-ratio: var(--shape);
+}
+
+.viewer h2 {
+  margin-bottom: 12px;
+  font-size: clamp(30px, 3vw, 54px);
+  font-weight: 600;
+  font-stretch: 58%;
+  line-height: 1.04;
+}
+
+.viewer button {
+  min-height: 48px;
+  margin-top: 24px;
+  padding: 0 20px;
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+  font-weight: 600;
+}
+
+.viewer button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+@media (max-width: 860px) {
+  .line {
+    padding-top: 56px;
+  }
+
+  .track {
+    --unit: 210px;
+    --depth: 34px;
+
+    height: 418px;
+  }
+
+  .sheets {
+    gap: 40px;
+    padding: 0 20px;
+  }
+
+  .film {
+    --loupe: 88px;
+
+    margin-right: 0;
+    margin-left: 0;
+    padding: 10px 10px 2px;
+  }
+
+  .loupe > div {
+    padding: 10px 10px 2px;
+  }
+
+  .frames {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .spare {
+    display: none;
+  }
+
+  .viewer[open] {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 18px;
+    padding: 20px var(--pad);
+  }
+
+  .viewer figure {
+    width: min(100%, (100vh - 330px) * var(--shape) + 24px);
+    padding: 12px;
+  }
+
+  .viewer button {
+    margin-top: 14px;
+  }
+}

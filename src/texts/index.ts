@@ -76,7 +76,26 @@ const de = {
     types: { single: 'Single', ep: 'EP', album: 'Album' },
     cover: (title: string) => `Cover von "${title}"`,
     from: (title: string, year: string) => `Aus "${title}", ${year}`,
+    label: 'Meine Musik erscheint bei',
+    labelNote: ', dem Label, das ich seit 2025 zusammen mit musikuss führe.',
     keysBy: 'Einzelne Tasten: Salamander Grand Piano von Alexander Holm,'
+  },
+  tray: {
+    label: 'Entwicklerschale',
+    hint: 'Beweg die Flüssigkeit, dann entwickelt sich der Abzug schneller.',
+    next: 'Nächster Abzug'
+  },
+  gallery: {
+    line: 'Zum Trocknen',
+    lineHint: 'Die Leine lässt sich ziehen. Ein Klick nimmt ein Bild ab.',
+    sheet: 'Kontaktbogen',
+    sheetHint:
+      'Jedes Jahr ein Streifen. In die leeren Felder kommen die nächsten Bilder.',
+    photo: 'Foto',
+    photos: 'Fotos',
+    undated: 'Ohne Datum',
+    takenWith: 'aufgenommen mit',
+    close: 'Zurückhängen'
   }
 }
 
@@ -157,7 +176,26 @@ const en: Texts = {
     types: { single: 'Single', ep: 'EP', album: 'Album' },
     cover: (title) => `Cover of "${title}"`,
     from: (title, year) => `From "${title}", ${year}`,
+    label: 'My music is released on',
+    labelNote: ', the label I have been running with musikuss since 2025.',
     keysBy: 'Single keys: Salamander Grand Piano by Alexander Holm,'
+  },
+  tray: {
+    label: 'Developing tray',
+    hint: 'Stir the liquid and the print develops faster.',
+    next: 'Next print'
+  },
+  gallery: {
+    line: 'Hung up to dry',
+    lineHint: 'Drag the line. Click a picture to take it down.',
+    sheet: 'Contact sheet',
+    sheetHint:
+      'One strip per year. The next pictures go into the empty frames.',
+    photo: 'photo',
+    photos: 'photos',
+    undated: 'Undated',
+    takenWith: 'taken with',
+    close: 'Hang it back'
   }
 }
 

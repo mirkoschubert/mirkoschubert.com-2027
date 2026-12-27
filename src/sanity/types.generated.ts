@@ -576,6 +576,31 @@ export type ALBUMS_QUERY_RESULT = Array<{
   }> | null
 }>
 
+// Source: src/sanity/queries.ts
+// Variable: PHOTOS_QUERY
+// Query: *[_type == "photo" && defined(image.asset)] | order(date desc, _createdAt desc) {  _id,  title,  date,  lens,  aperture,  shutter,  iso,  image{ asset, crop, hotspot },  "size": image.asset->metadata.dimensions{ width, height }}
+export type PHOTOS_QUERY_RESULT = Array<{
+  _id: string
+  title: {
+    en?: string
+    de?: string
+  } | null
+  date: string | null
+  lens: string | null
+  aperture: string | null
+  shutter: string | null
+  iso: number | null
+  image: {
+    asset: SanityImageAssetReference
+    crop: SanityImageCrop | null
+    hotspot: SanityImageHotspot | null
+  }
+  size: {
+    width: number | null
+    height: number | null
+  } | null
+}>
+
 // Query TypeMap
 import '@sanity/client'
 declare module '@sanity/client' {
@@ -584,5 +609,6 @@ declare module '@sanity/client' {
     '{\n  "latestTrack": *[_type == "album" && defined(year)] | order(year desc)[0].tracks[-1].title,\n  "photo": *[_type == "photo" && defined(image.asset)] | order(date desc)[0].image{ asset, crop, hotspot },\n  "story": *[_type == "writing" && _id == "writing-mitteilung-voyager-ii"][0]{\n    "de": pt::text(body.de),\n    "en": pt::text(body.en)\n  },\n  "headlines": *[_type == "pressLink" && defined(title)] | order(date desc)[0...14].title,\n  "firstArticle": *[_type == "pressLink" && defined(date)] | order(date asc)[0].date,\n  "lastArticle": *[_type == "pressLink" && defined(date)] | order(date desc)[0].date\n}': DOORS_QUERY_RESULT
     '*[_type == "project"] | order(year desc, _createdAt desc) {\n  _id,\n  title,\n  summary,\n  type,\n  openSource,\n  year,\n  stack,\n  links[]{ label, url },\n  cover{ asset, crop, hotspot }\n}': PROJECTS_QUERY_RESULT
     '*[_type == "album"] | order(year desc, _createdAt desc) {\n  _id,\n  title,\n  type,\n  year,\n  description,\n  spotifyUrl,\n  appleMusicUrl,\n  youtubeMusicUrl,\n  cover{ asset, crop, hotspot },\n  "tracks": tracks[defined(audioFile.asset)]{\n    _key,\n    title,\n    "file": audioFile.asset->sha1hash\n  }\n}': ALBUMS_QUERY_RESULT
+    '*[_type == "photo" && defined(image.asset)] | order(date desc, _createdAt desc) {\n  _id,\n  title,\n  date,\n  lens,\n  aperture,\n  shutter,\n  iso,\n  image{ asset, crop, hotspot },\n  "size": image.asset->metadata.dimensions{ width, height }\n}': PHOTOS_QUERY_RESULT
   }
 }
