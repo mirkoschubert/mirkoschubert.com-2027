@@ -8,6 +8,11 @@ const AFTER_MOVEMENT = 45_000
 const MAX_PIXELS = 4_000_000
 const MAX_RATIO = 2.5
 const MIN_QUALITY = 0.6
+/**
+ * Seconds per frame from which a device counts as too slow. Has to be above
+ * 1/30: phones and laptops that save power stop there, whatever the resolution.
+ */
+const TOO_SLOW = 0.036
 
 export interface StageHandlers {
   size(width: number, height: number, ratio: number): void
@@ -81,7 +86,7 @@ export function createStage(
   function watchSpeed(elapsed: number) {
     if (elapsed >= 0.25) return
     average += (elapsed - average) * 0.08
-    if (++frames > 40 && average > 0.031 && quality > MIN_QUALITY) {
+    if (++frames > 40 && average > TOO_SLOW && quality > MIN_QUALITY) {
       quality *= 0.8
       average = 0.016
       frames = 0
