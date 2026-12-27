@@ -112,10 +112,6 @@ const de = {
       note: ['Notiz', 'Notizen']
     },
     next: (title: string) => `Weiter mit "${title}"`
-  },
-  books: {
-    title: 'Bald auch ganze Bücher',
-    text: 'Umschlag und Leseprobe liegen hier, sobald das erste fertig ist.'
   }
 }
 
@@ -231,10 +227,6 @@ const en: Texts = {
       note: ['Note', 'notes']
     },
     next: (title) => `Next: "${title}"`
-  },
-  books: {
-    title: 'Whole books, coming soon',
-    text: 'Cover and a sample chapter will be here as soon as the first one is done.'
   }
 }
 

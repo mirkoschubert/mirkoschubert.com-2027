@@ -1,7 +1,6 @@
 import { Footer } from '@/components/frame/Footer'
 import { Frame } from '@/components/frame/Frame'
 import { Header } from '@/components/frame/Header'
-import { ComingBook } from '@/components/writing/ComingBook'
 import { Lamp } from '@/components/writing/Lamp'
 import { loadWritings, pickOpenings } from '@/components/writing/load-writings'
 import readerStyles from '@/components/writing/Reader.module.css'
@@ -43,7 +42,6 @@ export default async function WritingPage() {
           <h1>{room.name[locale]}</h1>
         </Lamp>
         <Writings writings={writings} />
-        <ComingBook {...t.books} />
       </main>
       <Footer page={room} />
     </Frame>
