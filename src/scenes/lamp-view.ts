@@ -61,6 +61,15 @@ export async function openLamp({
     let rest: [number, number] = [0, 0]
     let held: ReturnType<typeof setTimeout> | undefined
 
+    /** Lets the lamp glide back to the lines */
+    function release() {
+      clearTimeout(held)
+      held = undefined
+      time = 0
+      if (stage.still) state.goal = [...rest]
+      stage.wake()
+    }
+
     function emboss() {
       const { width, height, phone } = stage
       const wide = Math.min(width, WIDEST)
@@ -138,19 +147,22 @@ export async function openLamp({
       setOpening(value: string) {
         text = value
         emboss()
-        if (stage.still) state.goal = [...rest]
-        stage.wake()
+        // Whoever asks for another beginning wants to read it
+        release()
       },
 
-      /** The lamp follows the pointer and stays for a while */
+      /** The lamp follows the pointer, and stays for a while after a touch */
       pointerMove(event: PointerEvent) {
         state.goal = stage.locate(event)
         clearTimeout(held)
-        held = setTimeout(() => {
-          held = undefined
-          time = 0
-        }, LET_GO)
+        // With reduced motion it does not jump back on its own
+        if (!stage.still) held = setTimeout(release, LET_GO)
         stage.wake()
+      },
+
+      /** A mouse that leaves the paper lets go at once, a lifted finger does not */
+      pointerLeave(event: PointerEvent) {
+        if (event.pointerType === 'mouse') release()
       },
 
       dispose() {

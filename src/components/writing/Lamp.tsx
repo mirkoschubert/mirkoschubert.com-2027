@@ -76,6 +76,7 @@ export function Lamp({ title, openings, texts, children }: Props) {
         view.current = opened
         canvas.addEventListener('pointermove', opened.pointerMove)
         canvas.addEventListener('pointerdown', opened.pointerMove)
+        canvas.addEventListener('pointerleave', opened.pointerLeave)
         setScene('running')
       })
       .catch((error: unknown) => {
