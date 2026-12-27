@@ -90,3 +90,30 @@ export const PUBLICATIONS_QUERY =
     date
   }
 }`)
+
+export const ABOUT_QUERY =
+  defineQuery(`*[_type == "sysInfo" && _id == "sysinfo-main"][0]{
+  intro,
+  longBio,
+  roles[]{ _key, room, name, text, skills[]{ _key, de, en }, since, until },
+  stackGroups[]{ _key, name, items }
+}`)
+
+/** Everything that has a date, by room */
+export const TIMELINE_QUERY = defineQuery(`{
+  "development": *[_type == "project" && defined(year)] | order(year asc, _createdAt asc) {
+    _id, title, year
+  },
+  "music": *[_type == "album" && defined(year)] | order(year asc, _createdAt asc) {
+    _id, year, "tracks": tracks[]{ _key, title }
+  },
+  "photography": *[_type == "photo" && defined(date)] | order(date asc) {
+    _id, title, date
+  },
+  "writing": *[_type == "writing" && defined(date)] | order(date asc) {
+    _id, title, date
+  },
+  "journalism": *[_type == "pressLink" && defined(date)] | order(date asc) {
+    _id, title, date
+  }
+}`)

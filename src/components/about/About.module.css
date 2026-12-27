@@ -1,0 +1,136 @@
+.section {
+  padding: 120px var(--pad) 0;
+}
+
+.section h2 {
+  font-size: clamp(44px, 5.9vw, 108px);
+  font-weight: 600;
+  font-stretch: 46%;
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.bio {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 30px clamp(30px, 5vw, 90px);
+  align-items: start;
+  padding-top: 90px;
+}
+
+.bio > div {
+  display: grid;
+  gap: 1em;
+  max-width: 36em;
+  font-family: var(--font-literata);
+  font-size: clamp(19px, 1.5vw, 24px);
+  line-height: 1.6;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 60px;
+}
+
+.head p {
+  max-width: 25em;
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 48px 30px;
+  margin-top: 56px;
+}
+
+.skills > li::before {
+  display: block;
+  height: 4px;
+  margin-bottom: 20px;
+  background: var(--accent);
+  box-shadow: 0 0 20px light-dark(transparent, var(--accent));
+  content: '';
+}
+
+.skills h3 {
+  margin-bottom: 14px;
+  font-size: clamp(28px, 2.6vw, 44px);
+  font-weight: 600;
+  font-stretch: 52%;
+  line-height: 1.05;
+}
+
+.skills a {
+  text-decoration: none;
+}
+
+.skills a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
+}
+
+.skills li li {
+  padding: 4px 0;
+  line-height: 1.4;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 50px 30px;
+  margin-top: 52px;
+}
+
+.tools h3 {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.tools li {
+  font-size: clamp(30px, 3vw, 52px);
+  font-weight: 560;
+  font-stretch: 46%;
+  line-height: 1.16;
+  letter-spacing: -0.002em;
+}
+
+@media (max-width: 860px) {
+  .section {
+    padding-top: 84px;
+  }
+
+  .bio {
+    display: block;
+    padding-top: 70px;
+  }
+
+  .bio h2 {
+    margin-bottom: 24px;
+  }
+
+  .skills {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 22px;
+    margin-top: 38px;
+  }
+
+  .tools {
+    gap: 38px 30px;
+    margin-top: 36px;
+  }
+
+  .tools ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+}

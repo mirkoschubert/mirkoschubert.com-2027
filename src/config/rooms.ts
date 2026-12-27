@@ -24,6 +24,8 @@ export interface SitePage {
 export interface Room extends SitePage {
   /** Second colour of the light behind the door on the start page */
   lightDeep: string
+  /** Stronger colour that tells the rooms apart where all of them meet */
+  accent: ThemedColor
   /** Short text next to the title */
   intro?: Localized
 }
@@ -39,6 +41,7 @@ export const rooms: Room[] = [
     palette: { bg: { dark: '#070708', light: '#f4f4f4' } },
     light: '#dfe7f2',
     lightDeep: '#55606f',
+    accent: { dark: '#5f86ff', light: '#2c55d6' },
     intro: {
       de: 'Für Aufträge meist WordPress mit Breakdance, für eigene Werkzeuge SvelteKit und Node.js. Jede Seite besteht aus mehr, als man sieht.',
       en: 'WordPress with Breakdance for most client work, SvelteKit and Node.js for my own tools. There is always more to a page than you can see.'
@@ -49,7 +52,8 @@ export const rooms: Room[] = [
     name: { de: 'Musik', en: 'Music' },
     palette: { bg: { dark: '#060606', light: '#f1f0ee' } },
     light: '#ffa04f',
-    lightDeep: '#14685c'
+    lightDeep: '#14685c',
+    accent: { dark: '#ff9b3f', light: '#b65300' }
   },
   {
     path: { de: 'fotografie', en: 'photography' },
@@ -61,7 +65,8 @@ export const rooms: Room[] = [
       line: { dark: '#6d1710', light: '#b9b3b0' }
     },
     light: '#ff4a2e',
-    lightDeep: '#5c0c04'
+    lightDeep: '#5c0c04',
+    accent: { dark: '#ff4a34', light: '#c2230f' }
   },
   {
     path: { de: 'texte', en: 'writing' },
@@ -73,7 +78,8 @@ export const rooms: Room[] = [
       line: { dark: 'rgba(255, 226, 180, .17)', light: 'rgba(40, 30, 10, .2)' }
     },
     light: '#ffd08e',
-    lightDeep: '#5f4321'
+    lightDeep: '#5f4321',
+    accent: { dark: '#ffcf55', light: '#856000' }
   },
   {
     path: { de: 'journalismus', en: 'journalism' },
@@ -85,6 +91,7 @@ export const rooms: Room[] = [
     },
     light: '#f2f6ff',
     lightDeep: '#59606c',
+    accent: { dark: '#cfe0f4', light: '#50667d' },
     intro: {
       de: 'Von 2009 bis 2015 habe ich für neun Auftraggeber über IT und Unterhaltungselektronik geschrieben, bei netzwelt.de zuletzt in der Nachtredaktion.',
       en: 'From 2009 to 2015 I wrote about IT and consumer electronics for nine clients, ending up on the night desk at netzwelt.de.'

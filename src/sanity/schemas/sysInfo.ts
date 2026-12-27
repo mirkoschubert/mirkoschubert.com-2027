@@ -1,4 +1,11 @@
-import { defineType, defineField } from 'sanity'
+import { defineArrayMember, defineField, defineType } from 'sanity'
+import { rooms } from '../../config/rooms'
+
+/** The same text in both languages */
+const localized = (type: 'string' | 'text') => [
+  { name: 'de', type, title: 'Deutsch', ...(type === 'text' && { rows: 3 }) },
+  { name: 'en', type, title: 'English', ...(type === 'text' && { rows: 3 }) }
+]
 
 export const sysInfo = defineType({
   name: 'sysInfo',
@@ -66,6 +73,127 @@ export const sysInfo = defineType({
           title: 'Deutsch',
           of: [{ type: 'block' }]
         }
+      ]
+    }),
+    defineField({
+      name: 'intro',
+      title: 'Introduction',
+      description: 'Two or three sentences at the top of the about page',
+      type: 'object',
+      fields: localized('text')
+    }),
+    defineField({
+      name: 'longBio',
+      title: 'Long Bio',
+      description: 'The longer version on the about page',
+      type: 'object',
+      fields: [
+        {
+          name: 'de',
+          type: 'array',
+          title: 'Deutsch',
+          of: [{ type: 'block' }]
+        },
+        {
+          name: 'en',
+          type: 'array',
+          title: 'English',
+          of: [{ type: 'block' }]
+        }
+      ]
+    }),
+    defineField({
+      name: 'roles',
+      title: 'Roles',
+      description: 'One for each room of the website',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          name: 'role',
+          type: 'object',
+          fields: [
+            defineField({
+              name: 'room',
+              title: 'Room',
+              type: 'string',
+              options: {
+                list: rooms.map(({ name, path }) => ({
+                  title: name.en,
+                  value: path.en
+                }))
+              },
+              validation: (rule) => rule.required()
+            }),
+            defineField({
+              name: 'name',
+              title: 'Name',
+              description: 'Like "Musician"',
+              type: 'object',
+              fields: localized('string')
+            }),
+            defineField({
+              name: 'text',
+              title: 'Sentence',
+              description: 'Shown while only the light of this room is on',
+              type: 'object',
+              fields: localized('text')
+            }),
+            defineField({
+              name: 'skills',
+              title: 'Skills',
+              type: 'array',
+              of: [
+                defineArrayMember({
+                  name: 'skill',
+                  type: 'object',
+                  fields: localized('string'),
+                  preview: { select: { title: 'de', subtitle: 'en' } }
+                })
+              ]
+            }),
+            defineField({
+              name: 'since',
+              title: 'Since (year)',
+              description:
+                'Where the line in the timeline begins. Empty: with the first entry.',
+              type: 'number'
+            }),
+            defineField({
+              name: 'until',
+              title: 'Until (year)',
+              description: 'Empty: until today',
+              type: 'number'
+            })
+          ],
+          preview: { select: { title: 'name.de', subtitle: 'room' } }
+        })
+      ]
+    }),
+    defineField({
+      name: 'stackGroups',
+      title: 'Tools in Groups',
+      description: '"What I work with" on the about page',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          name: 'stackGroup',
+          type: 'object',
+          fields: [
+            defineField({
+              name: 'name',
+              title: 'Name',
+              type: 'object',
+              fields: localized('string')
+            }),
+            defineField({
+              name: 'items',
+              title: 'Items',
+              type: 'array',
+              of: [{ type: 'string' }]
+            })
+          ],
+          preview: { select: { title: 'name.de', subtitle: 'name.en' } }
+        })
       ]
     }),
     defineField({

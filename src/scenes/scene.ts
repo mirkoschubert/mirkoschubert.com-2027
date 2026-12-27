@@ -56,11 +56,11 @@ export const fontFamily = (property: string) =>
 export const loadFonts = (...fonts: string[]) =>
   Promise.allSettled(fonts.map((font) => document.fonts.load(font, 'Aäßg')))
 
-export async function loadImage(url: string) {
+export async function loadImage(url: string, options?: ImageBitmapOptions) {
   // Named here, because fetch alone does not tell the image optimizer what it can show
   const response = await fetch(url, { headers: { Accept: 'image/webp,*/*' } })
   if (!response.ok) throw new Error(`${url} answered ${response.status}`)
-  return createImageBitmap(await response.blob())
+  return createImageBitmap(await response.blob(), options)
 }
 
 /** Context for drawing text and pictures that become textures */

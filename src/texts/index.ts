@@ -131,6 +131,32 @@ const de = {
     period: (from: number, to: number) =>
       from === to ? `${from}` : `${from} bis ${to}`,
     none: 'Von hier ist noch kein Artikel verlinkt.'
+  },
+  lights: {
+    label: 'Lichter',
+    portrait: 'Gezeichnetes Porträt von Mirko Schubert',
+    all: 'Jedes Licht steht für einen Raum. Klick eins an, dann bleibt nur dieses an.',
+    one: 'Noch einmal anklicken, dann gehen die anderen wieder an.',
+    goTo: (room: string) => `Zum Raum ${room}`
+  },
+  about: {
+    bio: 'Etwas ausführlicher',
+    timeline: 'Was wann entstanden ist',
+    timelineHint:
+      'Jeder Strich ist ein Eintrag auf dieser Website. Fahr drüber oder tipp ihn an, dann siehst du, welcher.',
+    skills: 'Was ich kann',
+    tools: 'Womit ich arbeite',
+    /** One entry, several entries, by the English path of the room */
+    entries: {
+      development: ['Projekt', 'Projekte'],
+      music: ['Titel', 'Titel'],
+      photography: ['Foto', 'Fotos'],
+      writing: ['Text', 'Texte'],
+      journalism: ['Artikel', 'Artikel']
+    } as Record<string, [one: string, several: string]>,
+    since: (entries: string, year: number) => `${entries} seit ${year}`,
+    between: (entries: string, from: number, to: number) =>
+      `${entries}, ${from} bis ${to}`
   }
 }
 
@@ -259,6 +285,30 @@ const en: Texts = {
     articles: (count) => `${count} ${count === 1 ? 'article' : 'articles'}`,
     period: (from, to) => (from === to ? `${from}` : `${from} to ${to}`),
     none: 'No articles linked from here yet.'
+  },
+  lights: {
+    label: 'Lights',
+    portrait: 'Drawn portrait of Mirko Schubert',
+    all: 'Each light stands for a room. Click one to leave only that one on.',
+    one: 'Click it again to switch the others back on.',
+    goTo: (room) => `Go to ${room.toLowerCase()}`
+  },
+  about: {
+    bio: 'The longer version',
+    timeline: 'What was made when',
+    timelineHint:
+      'Each line is an entry on this website. Hover over one or tap it to see which.',
+    skills: 'What I do',
+    tools: 'What I work with',
+    entries: {
+      development: ['project', 'projects'],
+      music: ['track', 'tracks'],
+      photography: ['photo', 'photos'],
+      writing: ['text', 'texts'],
+      journalism: ['article', 'articles']
+    },
+    since: (entries, year) => `${entries} since ${year}`,
+    between: (entries, from, to) => `${entries}, ${from} to ${to}`
   }
 }
 

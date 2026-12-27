@@ -77,6 +77,78 @@ export type SysInfo = {
       _key: string
     }>
   }
+  intro?: {
+    de?: string
+    en?: string
+  }
+  longBio?: {
+    de?: Array<{
+      children?: Array<{
+        marks?: Array<string>
+        text?: string
+        _type: 'span'
+        _key: string
+      }>
+      style?: 'normal' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'blockquote'
+      listItem?: 'bullet' | 'number'
+      markDefs?: Array<{
+        href?: string
+        _type: 'link'
+        _key: string
+      }>
+      level?: number
+      _type: 'block'
+      _key: string
+    }>
+    en?: Array<{
+      children?: Array<{
+        marks?: Array<string>
+        text?: string
+        _type: 'span'
+        _key: string
+      }>
+      style?: 'normal' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'blockquote'
+      listItem?: 'bullet' | 'number'
+      markDefs?: Array<{
+        href?: string
+        _type: 'link'
+        _key: string
+      }>
+      level?: number
+      _type: 'block'
+      _key: string
+    }>
+  }
+  roles?: Array<{
+    room?: 'development' | 'music' | 'photography' | 'writing' | 'journalism'
+    name?: {
+      de?: string
+      en?: string
+    }
+    text?: {
+      de?: string
+      en?: string
+    }
+    skills?: Array<{
+      de?: string
+      en?: string
+      _type: 'skill'
+      _key: string
+    }>
+    since?: number
+    until?: number
+    _type: 'role'
+    _key: string
+  }>
+  stackGroups?: Array<{
+    name?: {
+      de?: string
+      en?: string
+    }
+    items?: Array<string>
+    _type: 'stackGroup'
+    _key: string
+  }>
   portrait?: {
     asset?: SanityImageAssetReference
     media?: unknown
@@ -675,6 +747,125 @@ export type PUBLICATIONS_QUERY_RESULT = Array<{
   }>
 }>
 
+// Source: src/sanity/queries.ts
+// Variable: ABOUT_QUERY
+// Query: *[_type == "sysInfo" && _id == "sysinfo-main"][0]{  intro,  longBio,  roles[]{ _key, room, name, text, skills[]{ _key, de, en }, since, until },  stackGroups[]{ _key, name, items }}
+export type ABOUT_QUERY_RESULT = {
+  intro: {
+    de?: string
+    en?: string
+  } | null
+  longBio: {
+    de?: Array<{
+      children?: Array<{
+        marks?: Array<string>
+        text?: string
+        _type: 'span'
+        _key: string
+      }>
+      style?: 'blockquote' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'normal'
+      listItem?: 'bullet' | 'number'
+      markDefs?: Array<{
+        href?: string
+        _type: 'link'
+        _key: string
+      }>
+      level?: number
+      _type: 'block'
+      _key: string
+    }>
+    en?: Array<{
+      children?: Array<{
+        marks?: Array<string>
+        text?: string
+        _type: 'span'
+        _key: string
+      }>
+      style?: 'blockquote' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'normal'
+      listItem?: 'bullet' | 'number'
+      markDefs?: Array<{
+        href?: string
+        _type: 'link'
+        _key: string
+      }>
+      level?: number
+      _type: 'block'
+      _key: string
+    }>
+  } | null
+  roles: Array<{
+    _key: string
+    room:
+      'development' | 'journalism' | 'music' | 'photography' | 'writing' | null
+    name: {
+      de?: string
+      en?: string
+    } | null
+    text: {
+      de?: string
+      en?: string
+    } | null
+    skills: Array<{
+      _key: string
+      de: string | null
+      en: string | null
+    }> | null
+    since: number | null
+    until: number | null
+  }> | null
+  stackGroups: Array<{
+    _key: string
+    name: {
+      de?: string
+      en?: string
+    } | null
+    items: Array<string> | null
+  }> | null
+} | null
+
+// Source: src/sanity/queries.ts
+// Variable: TIMELINE_QUERY
+// Query: {  "development": *[_type == "project" && defined(year)] | order(year asc, _createdAt asc) {    _id, title, year  },  "music": *[_type == "album" && defined(year)] | order(year asc, _createdAt asc) {    _id, year, "tracks": tracks[]{ _key, title }  },  "photography": *[_type == "photo" && defined(date)] | order(date asc) {    _id, title, date  },  "writing": *[_type == "writing" && defined(date)] | order(date asc) {    _id, title, date  },  "journalism": *[_type == "pressLink" && defined(date)] | order(date asc) {    _id, title, date  }}
+export type TIMELINE_QUERY_RESULT = {
+  development: Array<{
+    _id: string
+    title: {
+      en?: string
+      de?: string
+    } | null
+    year: number
+  }>
+  music: Array<{
+    _id: string
+    year: number
+    tracks: Array<{
+      _key: string
+      title: string | null
+    }> | null
+  }>
+  photography: Array<{
+    _id: string
+    title: {
+      en?: string
+      de?: string
+    } | null
+    date: string
+  }>
+  writing: Array<{
+    _id: string
+    title: {
+      en?: string
+      de?: string
+    } | null
+    date: string
+  }>
+  journalism: Array<{
+    _id: string
+    title: string | null
+    date: string
+  }>
+}
+
 // Query TypeMap
 import '@sanity/client'
 declare module '@sanity/client' {
@@ -686,5 +877,7 @@ declare module '@sanity/client' {
     '*[_type == "photo" && defined(image.asset)] | order(date desc, _createdAt desc) {\n  _id,\n  title,\n  date,\n  lens,\n  aperture,\n  shutter,\n  iso,\n  image{ asset, crop, hotspot },\n  "size": image.asset->metadata.dimensions{ width, height }\n}': PHOTOS_QUERY_RESULT
     '*[_type == "writing"] | order(date desc, title.de asc) {\n  _id,\n  title,\n  "slug": slug.current,\n  category,\n  date,\n  body\n}': WRITINGS_QUERY_RESULT
     '*[_type == "publication" && defined(name)] | order(period.from asc, period.to asc, lower(name) asc) {\n  _id,\n  name,\n  description,\n  period,\n  "articles": *[_type == "pressLink" && publication._ref == ^._id && defined(title) && defined(url)] | order(date desc, title asc) {\n    _id,\n    title,\n    url,\n    date\n  }\n}': PUBLICATIONS_QUERY_RESULT
+    '*[_type == "sysInfo" && _id == "sysinfo-main"][0]{\n  intro,\n  longBio,\n  roles[]{ _key, room, name, text, skills[]{ _key, de, en }, since, until },\n  stackGroups[]{ _key, name, items }\n}': ABOUT_QUERY_RESULT
+    '{\n  "development": *[_type == "project" && defined(year)] | order(year asc, _createdAt asc) {\n    _id, title, year\n  },\n  "music": *[_type == "album" && defined(year)] | order(year asc, _createdAt asc) {\n    _id, year, "tracks": tracks[]{ _key, title }\n  },\n  "photography": *[_type == "photo" && defined(date)] | order(date asc) {\n    _id, title, date\n  },\n  "writing": *[_type == "writing" && defined(date)] | order(date asc) {\n    _id, title, date\n  },\n  "journalism": *[_type == "pressLink" && defined(date)] | order(date asc) {\n    _id, title, date\n  }\n}': TIMELINE_QUERY_RESULT
   }
 }

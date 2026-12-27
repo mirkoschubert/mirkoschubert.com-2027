@@ -1,0 +1,210 @@
+.hero {
+  position: relative;
+  height: 900px;
+}
+
+/* Clips the figure below its shoulders and fades it into the page, like the scene does */
+.stage {
+  --gap-position: 50%;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+
+.running .stage canvas {
+  opacity: 1;
+}
+
+/* Stands where lights-view.ts puts it */
+.portrait {
+  --width: min(57.5vw, 830px);
+
+  position: absolute;
+  bottom: -4.5%;
+  left: calc(73.5% - var(--width) / 2);
+  width: var(--width);
+  height: auto;
+  mask-image: linear-gradient(#000 78%, transparent 94%);
+}
+
+.title {
+  --area: min(36vw, 520px);
+  --size: min(var(--area) * 0.467, var(--area) * 2.05 / (var(--letters) / 2));
+
+  position: absolute;
+  top: calc(112px + var(--size) * 0.159);
+  left: var(--pad);
+  width: min-content;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+.title h1 {
+  font-size: var(--size);
+  font-weight: 600;
+  font-stretch: 75%;
+  line-height: 0.86;
+  letter-spacing: -0.006em;
+}
+
+.running .title {
+  opacity: 0;
+}
+
+.about {
+  position: absolute;
+  z-index: 0;
+  bottom: 44px;
+  left: var(--pad);
+}
+
+.text {
+  width: min(490px, 37vw);
+  min-height: 112px;
+}
+
+.text p {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.text a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 19px;
+  width: min(640px, 46vw);
+  margin-top: 16px;
+}
+
+.roles button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 22px;
+  font-weight: 560;
+  font-stretch: 58%;
+  letter-spacing: 0.002em;
+}
+
+.roles button::before {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px 1px light-dark(transparent, var(--accent));
+  content: '';
+  transition:
+    opacity 0.25s,
+    box-shadow 0.25s;
+}
+
+.roles .off::before {
+  box-shadow: none;
+  opacity: 0.28;
+}
+
+.roles button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.hint {
+  width: min(600px, 44vw);
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* Shadows reach the words here. The page shines through from the corner, without an edge. */
+@media (min-width: 861px) and (max-width: 1300px) {
+  .about::before {
+    position: absolute;
+    z-index: -1;
+    bottom: -44px;
+    left: calc(var(--pad) * -1);
+    width: 62vw;
+    height: 440px;
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--bg) 82%, transparent) 38%,
+      transparent
+    );
+    content: '';
+    mask-image: linear-gradient(to top, #000 70%, transparent);
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero {
+    height: auto;
+  }
+
+  .stage {
+    position: relative;
+    height: 640px;
+  }
+
+  .portrait {
+    --width: min(112vw, 480px);
+
+    bottom: -3.5%;
+    left: calc(53% - var(--width) / 2);
+  }
+
+  .title {
+    --area: min(320px, 100vw - 40px);
+    --size: min(98px, var(--area) * 2.44 / var(--letters));
+
+    top: calc(122px + var(--size) * 0.159);
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .about {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    padding: 26px var(--pad) 0;
+  }
+
+  .text {
+    order: 1;
+    width: auto;
+    min-height: 0;
+  }
+
+  .text p {
+    font-size: 18px;
+  }
+
+  .roles {
+    gap: 0 22px;
+    width: auto;
+    margin-top: 0;
+  }
+
+  .hint {
+    width: auto;
+    margin: 0 0 20px;
+  }
+}
