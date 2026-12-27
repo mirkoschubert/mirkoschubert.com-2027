@@ -4,7 +4,8 @@ import { type Locale, localeFromHost } from '@/config/locales'
 
 const PREVIEW_COOKIE = 'preview-locale'
 
-const isLocale = (value: string | null | undefined): value is Locale => value === 'de' || value === 'en'
+const isLocale = (value: string | null | undefined): value is Locale =>
+  value === 'de' || value === 'en'
 
 export function proxy(request: NextRequest) {
   const host = request.headers.get('host') ?? ''
@@ -17,15 +18,25 @@ export function proxy(request: NextRequest) {
   // Previews only: a session cookie stands in for the missing second domain
   const requested = request.nextUrl.searchParams.get('lang')
   if (isLocale(requested)) {
-    const url = new URL(request.nextUrl.pathname + request.nextUrl.search, origin)
+    const url = new URL(
+      request.nextUrl.pathname + request.nextUrl.search,
+      origin
+    )
     url.searchParams.delete('lang')
     const response = NextResponse.redirect(url, 307)
-    response.cookies.set(PREVIEW_COOKIE, requested, { httpOnly: true, sameSite: 'lax' })
+    response.cookies.set(PREVIEW_COOKIE, requested, {
+      httpOnly: true,
+      sameSite: 'lax'
+    })
     return response
   }
 
   const remembered = request.cookies.get(PREVIEW_COOKIE)?.value
-  const response = route(request, isLocale(remembered) ? remembered : 'de', origin)
+  const response = route(
+    request,
+    isLocale(remembered) ? remembered : 'de',
+    origin
+  )
   response.headers.set('X-Robots-Tag', 'noindex')
   return response
 }
@@ -33,7 +44,11 @@ export function proxy(request: NextRequest) {
 function route(request: NextRequest, locale: Locale, origin: string) {
   const { type, pathname } = resolvePath(locale, request.nextUrl.pathname)
 
-  if (type === 'redirect') return NextResponse.redirect(new URL(pathname + request.nextUrl.search, origin), 308)
+  if (type === 'redirect')
+    return NextResponse.redirect(
+      new URL(pathname + request.nextUrl.search, origin),
+      308
+    )
 
   const url = request.nextUrl.clone()
   url.pathname = pathname
@@ -42,5 +57,9 @@ function route(request: NextRequest, locale: Locale, origin: string) {
 
 export const config = {
   // The Studio answers on every host and has no language
-  matcher: ['/((?!api/|studio(?:/|$)|_next/|_vercel/|.*\\.).*)', '/sitemap.xml', '/robots.txt']
+  matcher: [
+    '/((?!api/|studio(?:/|$)|_next/|_vercel/|.*\\.).*)',
+    '/sitemap.xml',
+    '/robots.txt'
+  ]
 }

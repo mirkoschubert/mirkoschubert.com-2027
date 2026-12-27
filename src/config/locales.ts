@@ -8,7 +8,8 @@ export const origins: Localized = {
   en: 'https://mirkoschubert.com'
 }
 
-export const otherLocale = (locale: Locale): Locale => (locale === 'de' ? 'en' : 'de')
+export const otherLocale = (locale: Locale): Locale =>
+  locale === 'de' ? 'en' : 'de'
 
 const matchesDomain = (hostname: string, domain: string) =>
   hostname === domain || hostname.endsWith(`.${domain}`)
@@ -19,7 +20,8 @@ export function localeFromHost(host: string): Locale | null {
 
   for (const locale of locales) {
     if (hostname === `${locale}.localhost`) return locale
-    if (matchesDomain(hostname, new URL(origins[locale]).hostname)) return locale
+    if (matchesDomain(hostname, new URL(origins[locale]).hostname))
+      return locale
   }
   return null
 }

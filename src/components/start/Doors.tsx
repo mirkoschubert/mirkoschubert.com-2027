@@ -18,7 +18,13 @@ export async function Doors() {
             <Link
               className={styles.door}
               href={hrefOf(room, locale)}
-              style={{ '--index': index, '--light': room.light, '--deep': room.lightDeep } as CSSProperties}
+              style={
+                {
+                  '--index': index,
+                  '--light': room.light,
+                  '--deep': room.lightDeep
+                } as CSSProperties
+              }
             >
               <span className={styles.room}>{room.name[locale]}</span>
             </Link>

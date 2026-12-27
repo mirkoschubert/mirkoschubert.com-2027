@@ -5,7 +5,14 @@ import { Doors } from '@/components/start/Doors'
 import styles from '@/components/start/Start.module.css'
 import { currentLocale } from '@/config/current-locale'
 import { pageMetadata } from '@/config/metadata'
-import { about, contact, home, hrefOf, legalNotice, privacy } from '@/config/pages'
+import {
+  about,
+  contact,
+  home,
+  hrefOf,
+  legalNotice,
+  privacy
+} from '@/config/pages'
 import { texts } from '@/texts'
 
 export const generateMetadata = () => pageMetadata(home)
@@ -28,7 +35,9 @@ export default async function StartPage() {
       <footer className={styles.footer}>
         <Link href={hrefOf(about, locale)}>{about.name[locale]}</Link>
         <a href={contact.github}>GitHub</a>
-        <Link href={hrefOf(legalNotice, locale)}>{legalNotice.name[locale]}</Link>
+        <Link href={hrefOf(legalNotice, locale)}>
+          {legalNotice.name[locale]}
+        </Link>
         <Link href={hrefOf(privacy, locale)}>{privacy.name[locale]}</Link>
         <a className={styles.mail} href={`mailto:${contact.email}`}>
           {contact.email}

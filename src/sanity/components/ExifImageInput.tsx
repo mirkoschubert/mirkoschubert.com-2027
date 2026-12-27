@@ -32,7 +32,15 @@ export function ExifImageInput(props: ObjectInputProps) {
     async (file: File) => {
       try {
         const raw = (await exifr.parse(file, {
-          pick: ['Make', 'Model', 'LensModel', 'ISO', 'ExposureTime', 'FNumber', 'DateTimeOriginal']
+          pick: [
+            'Make',
+            'Model',
+            'LensModel',
+            'ISO',
+            'ExposureTime',
+            'FNumber',
+            'DateTimeOriginal'
+          ]
         })) as Record<string, unknown> | null
 
         if (!raw) return
@@ -42,9 +50,12 @@ export function ExifImageInput(props: ObjectInputProps) {
         if (camera) updates.camera = camera
         if (raw.LensModel) updates.lens = String(raw.LensModel)
         if (raw.ISO != null) updates.iso = Number(raw.ISO)
-        if (raw.ExposureTime != null) updates.shutter = formatShutter(raw.ExposureTime as number)
-        if (raw.FNumber != null) updates.aperture = formatAperture(raw.FNumber as number)
-        if (raw.DateTimeOriginal) updates.date = formatExifDate(raw.DateTimeOriginal)
+        if (raw.ExposureTime != null)
+          updates.shutter = formatShutter(raw.ExposureTime as number)
+        if (raw.FNumber != null)
+          updates.aperture = formatAperture(raw.FNumber as number)
+        if (raw.DateTimeOriginal)
+          updates.date = formatExifDate(raw.DateTimeOriginal)
 
         if (Object.keys(updates).length > 0) {
           patch.execute([{ set: updates }])
@@ -70,7 +81,8 @@ export function ExifImageInput(props: ObjectInputProps) {
     }
 
     container.addEventListener('change', onCapture, { capture: true })
-    return () => container.removeEventListener('change', onCapture, { capture: true })
+    return () =>
+      container.removeEventListener('change', onCapture, { capture: true })
   }, [handleFile])
 
   return <div ref={containerRef}>{renderDefault(props)}</div>

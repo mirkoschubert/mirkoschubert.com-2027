@@ -15,9 +15,18 @@ test('language comes from the domain', () => {
 
 test('public addresses are rewritten to the shared folders', () => {
   assert.deepEqual(resolvePath('de', '/'), { type: 'rewrite', pathname: '/de' })
-  assert.deepEqual(resolvePath('en', '/writing'), { type: 'rewrite', pathname: '/en/writing' })
-  assert.deepEqual(resolvePath('de', '/musik'), { type: 'rewrite', pathname: '/de/music' })
-  assert.deepEqual(resolvePath('de', '/sitemap.xml'), { type: 'rewrite', pathname: '/de/sitemap' })
+  assert.deepEqual(resolvePath('en', '/writing'), {
+    type: 'rewrite',
+    pathname: '/en/writing'
+  })
+  assert.deepEqual(resolvePath('de', '/musik'), {
+    type: 'rewrite',
+    pathname: '/de/music'
+  })
+  assert.deepEqual(resolvePath('de', '/sitemap.xml'), {
+    type: 'rewrite',
+    pathname: '/de/sitemap'
+  })
   assert.deepEqual(resolvePath('en', '/development/civitas-gaya'), {
     type: 'rewrite',
     pathname: '/en/development/civitas-gaya'
@@ -25,7 +34,10 @@ test('public addresses are rewritten to the shared folders', () => {
 })
 
 test('addresses in the other language redirect and keep the slug', () => {
-  assert.deepEqual(resolvePath('en', '/musik'), { type: 'redirect', pathname: '/music' })
+  assert.deepEqual(resolvePath('en', '/musik'), {
+    type: 'redirect',
+    pathname: '/music'
+  })
   assert.deepEqual(resolvePath('de', '/development/civitas-gaya'), {
     type: 'redirect',
     pathname: '/entwicklung/civitas-gaya'
@@ -33,13 +45,22 @@ test('addresses in the other language redirect and keep the slug', () => {
 })
 
 test('internal addresses are not reachable from outside', () => {
-  assert.deepEqual(resolvePath('de', '/de/musik'), { type: 'rewrite', pathname: '/de/de/musik' })
-  assert.deepEqual(resolvePath('de', '/en'), { type: 'rewrite', pathname: '/de/en' })
+  assert.deepEqual(resolvePath('de', '/de/musik'), {
+    type: 'rewrite',
+    pathname: '/de/de/musik'
+  })
+  assert.deepEqual(resolvePath('de', '/en'), {
+    type: 'rewrite',
+    pathname: '/de/en'
+  })
 })
 
 test('public addresses are unique', () => {
   for (const locale of locales) {
-    assert.equal(new Set(subpages.map(({ path }) => path[locale])).size, subpages.length)
+    assert.equal(
+      new Set(subpages.map(({ path }) => path[locale])).size,
+      subpages.length
+    )
   }
 })
 

@@ -10,7 +10,8 @@ import './globals.css'
 // Replaces the whole document, so the frame with its root params is not available here.
 // Unlike notFound() this arrives as complete HTML from the server.
 
-const requestLocale = async () => localeFromHost((await headers()).get('host') ?? '') ?? 'de'
+const requestLocale = async () =>
+  localeFromHost((await headers()).get('host') ?? '') ?? 'de'
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: `${texts[await requestLocale()].notFound} - Mirko Schubert` }
@@ -21,7 +22,12 @@ export default async function GlobalNotFound() {
   const t = texts[locale]
 
   return (
-    <html lang={locale} data-light="off" className={robotoFlex.variable} suppressHydrationWarning>
+    <html
+      lang={locale}
+      data-light="off"
+      className={robotoFlex.variable}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: applyLight }} />
       </head>

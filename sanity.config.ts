@@ -18,21 +18,44 @@ export default defineConfig({
         S.list()
           .title('Content')
           .items([
-            S.listItem().title('Projects').schemaType('project').child(S.documentTypeList('project')),
-            S.listItem().title('Writings').schemaType('writing').child(S.documentTypeList('writing')),
+            S.listItem()
+              .title('Projects')
+              .schemaType('project')
+              .child(S.documentTypeList('project')),
+            S.listItem()
+              .title('Writings')
+              .schemaType('writing')
+              .child(S.documentTypeList('writing')),
             S.divider(),
-            S.listItem().title('Publications').schemaType('publication').child(S.documentTypeList('publication')),
-            S.listItem().title('Press Links').schemaType('pressLink').child(S.documentTypeList('pressLink')),
+            S.listItem()
+              .title('Publications')
+              .schemaType('publication')
+              .child(S.documentTypeList('publication')),
+            S.listItem()
+              .title('Press Links')
+              .schemaType('pressLink')
+              .child(S.documentTypeList('pressLink')),
             S.divider(),
-            S.listItem().title('Albums').schemaType('album').child(S.documentTypeList('album')),
+            S.listItem()
+              .title('Albums')
+              .schemaType('album')
+              .child(S.documentTypeList('album')),
             S.divider(),
-            S.listItem().title('Photos').schemaType('photo').child(S.documentTypeList('photo')),
-            S.listItem().title('Photo Series').schemaType('photoSeries').child(S.documentTypeList('photoSeries')),
+            S.listItem()
+              .title('Photos')
+              .schemaType('photo')
+              .child(S.documentTypeList('photo')),
+            S.listItem()
+              .title('Photo Series')
+              .schemaType('photoSeries')
+              .child(S.documentTypeList('photoSeries')),
             S.divider(),
             S.listItem()
               .title('System Info')
               .schemaType('sysInfo')
-              .child(S.document().schemaType('sysInfo').documentId('sysinfo-main'))
+              .child(
+                S.document().schemaType('sysInfo').documentId('sysinfo-main')
+              )
           ])
     }),
     visionTool()

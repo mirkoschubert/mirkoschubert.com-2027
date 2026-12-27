@@ -10,7 +10,8 @@ type Props = PageProps<'/[locale]/[room]'>
 // app/[locale]/music/page.tsx, for example, takes over as soon as it exists.
 
 export const dynamicParams = false
-export const generateStaticParams = () => rooms.map(({ path }) => ({ room: path.en }))
+export const generateStaticParams = () =>
+  rooms.map(({ path }) => ({ room: path.en }))
 
 async function findRoom(params: Props['params']) {
   const { room } = await params

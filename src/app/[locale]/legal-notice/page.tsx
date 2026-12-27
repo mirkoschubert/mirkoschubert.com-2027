@@ -7,5 +7,11 @@ import { texts } from '@/texts'
 export const generateMetadata = () => pageMetadata(legalNotice)
 
 export default async function LegalNoticePage() {
-  return <PlainPage page={legalNotice} intro={texts[await currentLocale()].textPending} door={false} />
+  return (
+    <PlainPage
+      page={legalNotice}
+      intro={texts[await currentLocale()].textPending}
+      door={false}
+    />
+  )
 }

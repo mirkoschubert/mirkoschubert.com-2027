@@ -13,17 +13,30 @@ export interface Route {
  */
 export function resolvePath(locale: Locale, pathname: string): Route {
   // A folder called sitemap.xml would trigger the metadata convention of Next.js
-  if (pathname === '/sitemap.xml') return { type: 'rewrite', pathname: `/${locale}/sitemap` }
+  if (pathname === '/sitemap.xml')
+    return { type: 'rewrite', pathname: `/${locale}/sitemap` }
 
   const [first, ...rest] = pathname.split('/').filter(Boolean)
-  const page = subpages.find(({ path }) => first === path.de || first === path.en)
+  const page = subpages.find(
+    ({ path }) => first === path.de || first === path.en
+  )
 
-  if (!page) return { type: 'rewrite', pathname: pathname === '/' ? `/${locale}` : `/${locale}${pathname}` }
+  if (!page)
+    return {
+      type: 'rewrite',
+      pathname: pathname === '/' ? `/${locale}` : `/${locale}${pathname}`
+    }
 
   if (page.path[locale] !== first) {
-    return { type: 'redirect', pathname: `/${[page.path[locale], ...rest].join('/')}` }
+    return {
+      type: 'redirect',
+      pathname: `/${[page.path[locale], ...rest].join('/')}`
+    }
   }
-  return { type: 'rewrite', pathname: `/${[locale, page.path.en, ...rest].join('/')}` }
+  return {
+    type: 'rewrite',
+    pathname: `/${[locale, page.path.en, ...rest].join('/')}`
+  }
 }
 
 /** Address of a page in the other language, as seen from the current host. */
@@ -41,7 +54,10 @@ export function urlInLocale(
     url = new URL(href, `${current.protocol}//${current.host}`)
     url.searchParams.set('lang', target)
   } else if (/\.localhost(:\d+)?$/.test(current.host)) {
-    url = new URL(href, `${current.protocol}//${target}.localhost${current.port && `:${current.port}`}`)
+    url = new URL(
+      href,
+      `${current.protocol}//${target}.localhost${current.port && `:${current.port}`}`
+    )
   } else {
     url = new URL(href, origins[target])
   }

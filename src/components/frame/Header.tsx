@@ -11,7 +11,13 @@ import { LightSwitch } from './LightSwitch'
 import { Navigation } from './Navigation'
 
 /** Name, navigation and switches, in the same spot on every page. */
-export async function Header({ page, children }: { page: SitePage; children?: ReactNode }) {
+export async function Header({
+  page,
+  children
+}: {
+  page: SitePage
+  children?: ReactNode
+}) {
   const locale = await currentLocale()
   const t = texts[locale]
   const target = otherLocale(locale)
@@ -26,7 +32,10 @@ export async function Header({ page, children }: { page: SitePage; children?: Re
           <Navigation label={t.areas}>
             {[...rooms, about].map((entry) => (
               <li key={entry.path.en}>
-                <Link href={hrefOf(entry, locale)} aria-current={entry === page ? 'page' : undefined}>
+                <Link
+                  href={hrefOf(entry, locale)}
+                  aria-current={entry === page ? 'page' : undefined}
+                >
                   {entry.name[locale]}
                 </Link>
               </li>

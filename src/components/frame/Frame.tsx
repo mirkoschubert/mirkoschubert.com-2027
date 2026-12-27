@@ -4,7 +4,8 @@ import type { SitePage, ThemedColor } from '@/config/rooms'
 import { texts } from '@/texts'
 import styles from './Frame.module.css'
 
-const pair = (color?: ThemedColor) => color && `light-dark(${color.light}, ${color.dark})`
+const pair = (color?: ThemedColor) =>
+  color && `light-dark(${color.light}, ${color.dark})`
 
 /** Outer shell of every page. Sets the colours of the room for everything inside. */
 export async function Frame({

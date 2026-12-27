@@ -40,4 +40,5 @@ export const privacy: SitePage = {
 /** Every page with an address of its own, apart from the start page */
 export const subpages: SitePage[] = [...rooms, about, legalNotice, privacy]
 
-export const hrefOf = (page: SitePage, locale: Locale) => `/${page.path[locale]}`
+export const hrefOf = (page: SitePage, locale: Locale) =>
+  `/${page.path[locale]}`

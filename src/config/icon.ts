@@ -8,7 +8,8 @@ const lights: Record<string, string> = {
 
 export const iconNames = Object.keys(lights).map((name) => `${name}.svg`)
 
-export const iconOf = (page: SitePage) => `/icons/${page.path.en in lights ? page.path.en : 'start'}.svg`
+export const iconOf = (page: SitePage) =>
+  `/icons/${page.path.en in lights ? page.path.en : 'start'}.svg`
 
 /** The door left ajar from the end of every page, lit in the colour of the room. */
 export function drawIcon(name: string): string {

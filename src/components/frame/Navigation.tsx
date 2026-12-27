@@ -4,7 +4,13 @@ import { type ReactNode, useEffect, useRef } from 'react'
 import styles from './Header.module.css'
 
 /** On phones the list scrolls sideways, so bring the current room into view. */
-export function Navigation({ label, children }: { label: string; children: ReactNode }) {
+export function Navigation({
+  label,
+  children
+}: {
+  label: string
+  children: ReactNode
+}) {
   const nav = useRef<HTMLElement>(null)
 
   useEffect(() => {

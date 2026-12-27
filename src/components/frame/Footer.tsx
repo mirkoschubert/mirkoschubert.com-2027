@@ -7,9 +7,16 @@ import { texts } from '@/texts'
 import styles from './Footer.module.css'
 
 /** The room after this one. Behind the last room, and outside of the rooms, it starts over. */
-const roomAfter = (page: SitePage) => rooms[(rooms.findIndex((room) => room === page) + 1) % rooms.length]
+const roomAfter = (page: SitePage) =>
+  rooms[(rooms.findIndex((room) => room === page) + 1) % rooms.length]
 
-export async function Footer({ page, door = true }: { page: SitePage; door?: boolean }) {
+export async function Footer({
+  page,
+  door = true
+}: {
+  page: SitePage
+  door?: boolean
+}) {
   const locale = await currentLocale()
   const t = texts[locale]
   const next = door ? roomAfter(page) : undefined
@@ -23,7 +30,8 @@ export async function Footer({ page, door = true }: { page: SitePage; door?: boo
           style={{ '--glow-color': next.light } as CSSProperties}
         >
           <span className={styles.gap} aria-hidden="true" />
-          <span className={styles.label}>{t.nextDoor}</span> <span className={styles.room}>{next.name[locale]}</span>
+          <span className={styles.label}>{t.nextDoor}</span>{' '}
+          <span className={styles.room}>{next.name[locale]}</span>
         </Link>
       )}
       <div className={styles.end}>

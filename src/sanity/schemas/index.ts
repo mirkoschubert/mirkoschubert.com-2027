@@ -7,4 +7,13 @@ import { photoSeries } from './photoSeries'
 import { photo } from './photo'
 import { sysInfo } from './sysInfo'
 
-export const schemas = [project, writing, publication, pressLink, album, photoSeries, photo, sysInfo]
+export const schemas = [
+  project,
+  writing,
+  publication,
+  pressLink,
+  album,
+  photoSeries,
+  photo,
+  sysInfo
+]
