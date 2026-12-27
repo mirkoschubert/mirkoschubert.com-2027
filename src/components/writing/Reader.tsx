@@ -33,7 +33,14 @@ function watchHash(report: () => void) {
   addEventListener('hashchange', report)
   return () => removeEventListener('hashchange', report)
 }
-const readHash = () => decodeURIComponent(location.hash.slice(1))
+const readHash = () => {
+  try {
+    return decodeURIComponent(location.hash.slice(1))
+  } catch {
+    // Not every address somebody types is a valid one
+    return ''
+  }
+}
 
 /**
  * Index on one side, one text on the other. All texts are in the document, the

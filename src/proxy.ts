@@ -18,10 +18,10 @@ export function proxy(request: NextRequest) {
   // Previews only: a session cookie stands in for the missing second domain
   const requested = request.nextUrl.searchParams.get('lang')
   if (isLocale(requested)) {
-    const url = new URL(
-      request.nextUrl.pathname + request.nextUrl.search,
-      origin
-    )
+    // Set one by one: parsed as a whole, a path like //example.com would be a host
+    const url = new URL(origin)
+    url.pathname = request.nextUrl.pathname
+    url.search = request.nextUrl.search
     url.searchParams.delete('lang')
     const response = NextResponse.redirect(url, 307)
     response.cookies.set(PREVIEW_COOKIE, requested, {

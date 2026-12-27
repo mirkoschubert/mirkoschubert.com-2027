@@ -10,7 +10,7 @@ const components: PortableTextComponents = {
         return <ExternalLink href={href}>{children}</ExternalLink>
       }
       // Nothing but known kinds of addresses, never "javascript:"
-      if (/^(mailto:|tel:|\/(?!\/)|#)/.test(href)) {
+      if (/^(mailto:|tel:|\/(?![/\\])|#)/.test(href)) {
         return <a href={href}>{children}</a>
       }
       return <>{children}</>
