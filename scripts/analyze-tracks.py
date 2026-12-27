@@ -13,7 +13,6 @@ import json
 import logging
 import math
 import os
-import re
 import sys
 import tempfile
 import urllib.parse
@@ -45,11 +44,8 @@ WAVEFORM_STEPS = 35
 
 
 def fetch_tracks():
-    project = (ROOT / "src/sanity/project.ts").read_text()
-    project_id, dataset = (
-        re.search(rf"{name} = '([^']+)'", project)[1] for name in ("projectId", "dataset")
-    )
-    address = f"https://{project_id}.api.sanity.io/v2025-02-19/data/query/{dataset}?"
+    project_id = os.environ["PUBLIC_SANITY_PROJECT_ID"]
+    address = f"https://{project_id}.api.sanity.io/v2025-02-19/data/query/production?"
     with urllib.request.urlopen(address + urllib.parse.urlencode({"query": QUERY})) as answer:
         return {track["sha1hash"]: track["url"] for track in json.load(answer)["result"]}
 

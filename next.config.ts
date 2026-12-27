@@ -24,6 +24,8 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The Studio runs in the browser and has to know its project
+  env: { PUBLIC_SANITY_PROJECT_ID: projectId },
   headers: async () => [
     {
       source: '/:path*',

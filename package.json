@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test 'src/**/*.test.ts'",
-    "tracks": "uv run scripts/analyze-tracks.py",
+    "tracks": "uv run --env-file .env scripts/analyze-tracks.py",
     "typegen": "mkdir -p node_modules/.cache/sanity && sanity schema extract --path node_modules/.cache/sanity/schema.json && sanity typegen generate && prettier --write src/sanity/types.generated.ts"
   },
   "dependencies": {
