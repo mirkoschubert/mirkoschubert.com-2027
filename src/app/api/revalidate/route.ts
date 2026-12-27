@@ -22,6 +22,7 @@ export async function POST(request: NextRequest) {
     return Response.json({ message: 'Missing _type' }, { status: 400 })
   }
 
-  revalidateTag(body._type, 'max')
+  // The next visitor already gets the new version, not the one after
+  revalidateTag(body._type, { expire: 0 })
   return Response.json({ revalidated: body._type })
 }
