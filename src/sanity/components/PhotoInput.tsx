@@ -1,6 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react'
-import { useDocumentOperation, useFormValue } from 'sanity'
-import type { ObjectInputProps } from 'sanity'
+import { type ObjectInputProps, set } from 'sanity'
 import exifr from 'exifr'
 
 function formatShutter(v: number): string {
@@ -18,15 +17,10 @@ function formatExifDate(v: unknown): string {
   return d.toISOString().slice(0, 10)
 }
 
-export function ExifImageInput(props: ObjectInputProps) {
-  const { renderDefault } = props
+/** The form of a photo. Fills in camera, lens, settings and date from the file. */
+export function PhotoInput(props: ObjectInputProps) {
+  const { onChange, renderDefault } = props
   const containerRef = useRef<HTMLDivElement>(null)
-
-  const rawId = useFormValue(['_id']) as string | undefined
-  const docType = useFormValue(['_type']) as string | undefined
-  // Strip draft prefix so useDocumentOperation works on both new and published docs
-  const docId = rawId?.replace(/^drafts\./, '') ?? ''
-  const { patch } = useDocumentOperation(docId, docType ?? 'photo')
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -46,7 +40,12 @@ export function ExifImageInput(props: ObjectInputProps) {
         if (!raw) return
 
         const updates: Record<string, unknown> = {}
-        const camera = [raw.Make, raw.Model].filter(Boolean).join(' ').trim()
+        // Some models already start with the make, "Canon EOS 600D" for example
+        const make = String(raw.Make ?? '').trim()
+        const model = String(raw.Model ?? '').trim()
+        const camera = model.startsWith(make)
+          ? model
+          : `${make} ${model}`.trim()
         if (camera) updates.camera = camera
         if (raw.LensModel) updates.lens = String(raw.LensModel)
         if (raw.ISO != null) updates.iso = Number(raw.ISO)
@@ -57,15 +56,14 @@ export function ExifImageInput(props: ObjectInputProps) {
         if (raw.DateTimeOriginal)
           updates.date = formatExifDate(raw.DateTimeOriginal)
 
-        if (Object.keys(updates).length > 0) {
-          patch.execute([{ set: updates }])
-          console.log('[ExifImageInput] EXIF written:', updates)
-        }
+        onChange(
+          Object.entries(updates).map(([field, value]) => set(value, [field]))
+        )
       } catch (err) {
-        console.error('[ExifImageInput] EXIF parse error:', err)
+        console.error('[PhotoInput] EXIF parse error:', err)
       }
     },
-    [patch]
+    [onChange]
   )
 
   // Intercept file selection from Sanity's own upload input

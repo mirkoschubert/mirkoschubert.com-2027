@@ -441,6 +441,44 @@ export type Project = {
   }>
 }
 
+export type SanityReleaseMetadata = {
+  _type: 'sanity.releaseMetadata'
+  title?: string
+  description?: string
+  releaseType?: 'asap' | 'scheduled' | 'undecided'
+  intendedPublishAt?: string
+  cardinality?: 'many' | 'one'
+}
+
+export type SystemRelease = {
+  _id: string
+  _type: 'system.release'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  name?: string
+  state?:
+    | 'active'
+    | 'archiving'
+    | 'unarchiving'
+    | 'archived'
+    | 'published'
+    | 'publishing'
+    | 'scheduled'
+    | 'scheduling'
+  error?: {
+    message?: string
+  }
+  publishAt?: string
+  publishedAt?: string
+  metadata?: SanityReleaseMetadata
+  finalDocumentStates?: Array<{
+    id?: string
+    _key: string
+  }>
+  userId?: string
+}
+
 export type SanityImagePaletteSwatch = {
   _type: 'sanity.imagePaletteSwatch'
   background?: string
@@ -554,6 +592,8 @@ export type AllSanitySchemaTypes =
   | Publication
   | Writing
   | Project
+  | SanityReleaseMetadata
+  | SystemRelease
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -741,8 +781,8 @@ export type PUBLICATIONS_QUERY_RESULT = Array<{
   } | null
   articles: Array<{
     _id: string
-    title: string | null
-    url: string | null
+    title: string
+    url: string
     date: string | null
   }>
 }>
@@ -867,8 +907,7 @@ export type TIMELINE_QUERY_RESULT = {
 }
 
 // Query TypeMap
-import '@sanity/client'
-declare module '@sanity/client' {
+declare global {
   interface SanityQueries {
     '{\n  "development": count(*[_type == "project"]),\n  "music": count(*[_type == "album"].tracks[]),\n  "photography": count(*[_type == "photo"]),\n  "writing": count(*[_type == "writing"]),\n  "journalism": count(*[_type == "pressLink"])\n}': COUNTS_QUERY_RESULT
     '{\n  "latestTrack": *[_type == "album" && defined(year)] | order(year desc)[0].tracks[-1].title,\n  "photo": *[_type == "photo" && defined(image.asset)] | order(date desc)[0].image{ asset, crop, hotspot },\n  "story": *[_type == "writing" && _id == "writing-mitteilung-voyager-ii"][0]{\n    "de": pt::text(body.de),\n    "en": pt::text(body.en)\n  },\n  "headlines": *[_type == "pressLink" && defined(title)] | order(date desc)[0...14].title,\n  "firstArticle": *[_type == "pressLink" && defined(date)] | order(date asc)[0].date,\n  "lastArticle": *[_type == "pressLink" && defined(date)] | order(date desc)[0].date\n}': DOORS_QUERY_RESULT
@@ -880,4 +919,8 @@ declare module '@sanity/client' {
     '*[_type == "sysInfo" && _id == "sysinfo-main"][0]{\n  intro,\n  longBio,\n  roles[]{ _key, room, name, text, skills[]{ _key, de, en }, since, until },\n  stackGroups[]{ _key, name, items }\n}': ABOUT_QUERY_RESULT
     '{\n  "development": *[_type == "project" && defined(year)] | order(year asc, _createdAt asc) {\n    _id, title, year\n  },\n  "music": *[_type == "album" && defined(year)] | order(year asc, _createdAt asc) {\n    _id, year, "tracks": tracks[]{ _key, title }\n  },\n  "photography": *[_type == "photo" && defined(date)] | order(date asc) {\n    _id, title, date\n  },\n  "writing": *[_type == "writing" && defined(date)] | order(date asc) {\n    _id, title, date\n  },\n  "journalism": *[_type == "pressLink" && defined(date)] | order(date asc) {\n    _id, title, date\n  }\n}': TIMELINE_QUERY_RESULT
   }
+}
+// Lets @sanity/client releases that predate the global registry read it too
+declare module '@sanity/client' {
+  interface SanityQueries extends globalThis.SanityQueries {}
 }

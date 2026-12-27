@@ -1,10 +1,11 @@
 import { defineType, defineField } from 'sanity'
-import { ExifImageInput } from '../components/ExifImageInput'
+import { PhotoInput } from '../components/PhotoInput'
 
 export const photo = defineType({
   name: 'photo',
   title: 'Photo',
   type: 'document',
+  components: { input: PhotoInput },
   fields: [
     defineField({
       name: 'title',
@@ -19,8 +20,7 @@ export const photo = defineType({
       name: 'image',
       title: 'Image',
       type: 'image',
-      options: { hotspot: true },
-      components: { input: ExifImageInput }
+      options: { hotspot: true }
     }),
     defineField({
       name: 'date',
