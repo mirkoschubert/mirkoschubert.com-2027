@@ -1,8 +1,9 @@
 import styles from './LightGap.module.css'
 
 /**
- * Shown while a scene loads: a door that is open a crack, with the light of the
- * room behind it. It widens with --progress, which the scene sets on a parent.
+ * Shown while a scene takes its time to load: a door that is open a crack, with
+ * the light of the room behind it. It grows with --progress, which the scene
+ * sets on a parent.
  */
 export function LightGap({ open }: { open: boolean }) {
   return (
