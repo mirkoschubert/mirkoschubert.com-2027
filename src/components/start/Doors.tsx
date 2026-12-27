@@ -1,50 +1,74 @@
-import Link from 'next/link'
-import type { CSSProperties } from 'react'
+import { loadShowcase } from '@/components/development/load-projects'
 import { currentLocale } from '@/config/current-locale'
-import { rooms } from '@/config/rooms'
 import { hrefOf } from '@/config/pages'
+import { rooms } from '@/config/rooms'
 import { sanityFetch } from '@/sanity/fetch'
-import { COUNTS_QUERY } from '@/sanity/queries'
+import { sceneImage } from '@/sanity/image'
+import { localize } from '@/sanity/localize'
+import { COUNTS_QUERY, DOORS_QUERY } from '@/sanity/queries'
+import { layersSource } from '@/scenes/source-code'
 import { texts } from '@/texts'
-import styles from './Start.module.css'
+import { Hall } from './Hall'
 
-/** One door per room. Without the scene, a door is a plain patch of that room's light. */
+const PHOTO_WIDTH = 1080
+/** Characters that fit behind the door */
+const STORY_LENGTH = 300
+
+/** One door per room, with a glimpse of what is behind it */
 export async function Doors() {
   const locale = await currentLocale()
-  const labels = texts[locale].counts
-  const counts: Record<string, number | null> = await sanityFetch(
-    COUNTS_QUERY,
-    ['project', 'album', 'photo', 'writing', 'pressLink']
-  )
+  const t = texts[locale]
+  const [counts, behind, showcase, code] = await Promise.all([
+    sanityFetch(COUNTS_QUERY, [
+      'project',
+      'album',
+      'photo',
+      'writing',
+      'pressLink'
+    ]) as Promise<Record<string, number | null>>,
+    sanityFetch(DOORS_QUERY, ['album', 'photo', 'writing', 'pressLink']),
+    loadShowcase(),
+    layersSource()
+  ])
+
+  const { latestTrack, firstArticle, lastArticle } = behind
+  const details: Record<string, string | undefined> = {
+    development: t.doors.projects,
+    music: latestTrack ? t.doors.latestTrack(latestTrack) : undefined,
+    photography: t.doors.photos,
+    writing: t.doors.writing,
+    journalism:
+      firstArticle && lastArticle
+        ? t.doors.articles(firstArticle.slice(0, 4), lastArticle.slice(0, 4))
+        : undefined
+  }
 
   return (
-    <nav className={styles.doors} aria-label={texts[locale].areas}>
-      <ul style={{ '--count': rooms.length } as CSSProperties}>
-        {rooms.map((room, index) => (
-          <li key={room.path.en}>
-            <Link
-              className={styles.door}
-              href={hrefOf(room, locale)}
-              style={
-                {
-                  '--index': index,
-                  '--light': room.light,
-                  '--deep': room.lightDeep
-                } as CSSProperties
-              }
-            >
-              <span className={styles.label}>
-                <span className={styles.room}>{room.name[locale]}</span>{' '}
-                {counts[room.path.en] && (
-                  <span className={styles.count}>
-                    {counts[room.path.en]} {labels[room.path.en]}
-                  </span>
-                )}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <Hall
+      label={t.areas}
+      doors={rooms.map((room) => {
+        const count = counts[room.path.en]
+        return {
+          room: room.path.en,
+          href: hrefOf(room, locale),
+          name: room.name[locale],
+          count: count ? `${count} ${t.counts[room.path.en]}` : undefined,
+          detail: details[room.path.en],
+          light: room.light,
+          lightDeep: room.lightDeep
+        }
+      })}
+      sources={{
+        pages: showcase.slice(0, 2).map(({ picture }) => picture),
+        photo: behind.photo?.asset
+          ? sceneImage(behind.photo, PHOTO_WIDTH)
+          : undefined,
+        story: localize(behind.story, locale)
+          ?.value.replace(/\s+/g, ' ')
+          .slice(0, STORY_LENGTH),
+        headlines: behind.headlines.filter((title) => title !== null),
+        code
+      }}
+    />
   )
 }

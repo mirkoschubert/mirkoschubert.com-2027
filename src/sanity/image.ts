@@ -1,3 +1,4 @@
+import { getImageProps } from 'next/image'
 import {
   createImageUrlBuilder,
   type SanityImageSource
@@ -12,3 +13,18 @@ const builder = createImageUrlBuilder({ projectId, dataset })
  */
 export const imageSource = (image: SanityImageSource, maxWidth = 2400) =>
   builder.image(image).width(maxWidth).fit('max').quality(90).url()
+
+/**
+ * Address of a picture for a scene. Scenes load their pictures themselves and
+ * have to go through our own server as well.
+ */
+export function sceneImage(image: SanityImageSource, width: number) {
+  // getImageProps returns the size for sharp screens, twice the width it is given
+  const half = width / 2
+  return getImageProps({
+    src: imageSource(image),
+    alt: '',
+    width: half,
+    height: half
+  }).props.src
+}

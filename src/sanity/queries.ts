@@ -10,6 +10,19 @@ export const COUNTS_QUERY = defineQuery(`{
   "journalism": count(*[_type == "pressLink"])
 }`)
 
+/** What can be seen behind the doors of the start page */
+export const DOORS_QUERY = defineQuery(`{
+  "latestTrack": *[_type == "album" && defined(year)] | order(year desc)[0].tracks[-1].title,
+  "photo": *[_type == "photo" && defined(image.asset)] | order(date desc)[0].image{ asset, crop, hotspot },
+  "story": *[_type == "writing" && _id == "writing-mitteilung-voyager-ii"][0]{
+    "de": pt::text(body.de),
+    "en": pt::text(body.en)
+  },
+  "headlines": *[_type == "pressLink" && defined(title)] | order(date desc)[0...14].title,
+  "firstArticle": *[_type == "pressLink" && defined(date)] | order(date asc)[0].date,
+  "lastArticle": *[_type == "pressLink" && defined(date)] | order(date desc)[0].date
+}`)
+
 export const PROJECTS_QUERY =
   defineQuery(`*[_type == "project"] | order(year desc, _createdAt desc) {
   _id,

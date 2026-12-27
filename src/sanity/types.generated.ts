@@ -503,6 +503,25 @@ export type COUNTS_QUERY_RESULT = {
 }
 
 // Source: src/sanity/queries.ts
+// Variable: DOORS_QUERY
+// Query: {  "latestTrack": *[_type == "album" && defined(year)] | order(year desc)[0].tracks[-1].title,  "photo": *[_type == "photo" && defined(image.asset)] | order(date desc)[0].image{ asset, crop, hotspot },  "story": *[_type == "writing" && _id == "writing-mitteilung-voyager-ii"][0]{    "de": pt::text(body.de),    "en": pt::text(body.en)  },  "headlines": *[_type == "pressLink" && defined(title)] | order(date desc)[0...14].title,  "firstArticle": *[_type == "pressLink" && defined(date)] | order(date asc)[0].date,  "lastArticle": *[_type == "pressLink" && defined(date)] | order(date desc)[0].date}
+export type DOORS_QUERY_RESULT = {
+  latestTrack: string | null
+  photo: {
+    asset: SanityImageAssetReference
+    crop: SanityImageCrop | null
+    hotspot: SanityImageHotspot | null
+  } | null
+  story: {
+    de: string
+    en: string
+  } | null
+  headlines: Array<string>
+  firstArticle: string | null
+  lastArticle: string | null
+}
+
+// Source: src/sanity/queries.ts
 // Variable: PROJECTS_QUERY
 // Query: *[_type == "project"] | order(year desc, _createdAt desc) {  _id,  title,  summary,  type,  openSource,  year,  stack,  links[]{ label, url },  cover{ asset, crop, hotspot }}
 export type PROJECTS_QUERY_RESULT = Array<{
@@ -535,6 +554,7 @@ import '@sanity/client'
 declare module '@sanity/client' {
   interface SanityQueries {
     '{\n  "development": count(*[_type == "project"]),\n  "music": count(*[_type == "album"].tracks[]),\n  "photography": count(*[_type == "photo"]),\n  "writing": count(*[_type == "writing"]),\n  "journalism": count(*[_type == "pressLink"])\n}': COUNTS_QUERY_RESULT
+    '{\n  "latestTrack": *[_type == "album" && defined(year)] | order(year desc)[0].tracks[-1].title,\n  "photo": *[_type == "photo" && defined(image.asset)] | order(date desc)[0].image{ asset, crop, hotspot },\n  "story": *[_type == "writing" && _id == "writing-mitteilung-voyager-ii"][0]{\n    "de": pt::text(body.de),\n    "en": pt::text(body.en)\n  },\n  "headlines": *[_type == "pressLink" && defined(title)] | order(date desc)[0...14].title,\n  "firstArticle": *[_type == "pressLink" && defined(date)] | order(date asc)[0].date,\n  "lastArticle": *[_type == "pressLink" && defined(date)] | order(date desc)[0].date\n}': DOORS_QUERY_RESULT
     '*[_type == "project"] | order(year desc, _createdAt desc) {\n  _id,\n  title,\n  summary,\n  type,\n  openSource,\n  year,\n  stack,\n  links[]{ label, url },\n  cover{ asset, crop, hotspot }\n}': PROJECTS_QUERY_RESULT
   }
 }

@@ -22,6 +22,13 @@ const de = {
     writing: 'Texte',
     journalism: 'Artikel'
   } as Record<string, string>,
+  doors: {
+    projects: 'eigene und Aufträge',
+    latestTrack: (title: string) => `zuletzt "${title}"`,
+    photos: 'bald deutlich mehr',
+    writing: 'Gedichte und Flash Fiction',
+    articles: (from: string, to: string) => `von ${from} bis ${to}`
+  },
   projects: {
     heading: (year: number) => `Alle Projekte seit ${year}`,
     filter: 'Projekte filtern',
@@ -38,6 +45,19 @@ const de = {
     openArchive: 'Im Web Archive ansehen',
     openGitHub: 'Auf GitHub ansehen',
     openNpm: 'Auf npm ansehen'
+  },
+  showcase: {
+    label: 'Projekt in Schichten',
+    layers: [
+      'Quelltext dieser Szene',
+      'Raster',
+      'Blöcke',
+      'Linien',
+      'Fertige Seite'
+    ],
+    next: 'Nächstes Projekt',
+    putTogether: 'Zusammensetzen',
+    takeApart: 'Zerlegen'
   }
 }
 
@@ -65,6 +85,13 @@ const en: Texts = {
     writing: 'pieces',
     journalism: 'articles'
   },
+  doors: {
+    projects: 'my own and for clients',
+    latestTrack: (title) => `latest "${title}"`,
+    photos: 'many more soon',
+    writing: 'poems and flash fiction',
+    articles: (from, to) => `from ${from} to ${to}`
+  },
   projects: {
     heading: (year) => `All projects since ${year}`,
     filter: 'Filter projects',
@@ -81,6 +108,19 @@ const en: Texts = {
     openArchive: 'View in the Web Archive',
     openGitHub: 'View on GitHub',
     openNpm: 'View on npm'
+  },
+  showcase: {
+    label: 'Project in layers',
+    layers: [
+      'Source code of this scene',
+      'Grid',
+      'Blocks',
+      'Lines',
+      'Finished page'
+    ],
+    next: 'Next project',
+    putTogether: 'Put together',
+    takeApart: 'Take apart'
   }
 }
 

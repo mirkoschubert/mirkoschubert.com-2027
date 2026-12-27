@@ -36,31 +36,57 @@
 }
 
 .main,
+.hall,
 .doors,
 .doors ul {
   height: 100%;
 }
 
-.door {
+/* The scene measures the same way, see layout() in scenes/hall-view.ts */
+.hall {
+  --edge: clamp(20px, 3.35%, 64px);
   --gap: 1.53%;
-  --width: calc((93.3% - (var(--count) - 1) * var(--gap)) / var(--count));
-
-  position: absolute;
-  top: var(--door-top);
-  bottom: 112px;
-  left: calc(3.35% + var(--index) * (var(--width) + var(--gap)));
-  width: var(--width);
-  text-decoration: none;
+  --width: calc(
+    (100% - 2 * var(--edge) - (var(--count) - 1) * var(--gap)) / var(--count)
+  );
 }
 
-.door::before {
-  content: '';
+.stage,
+.doors {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: calc(var(--door-bottom) - 112px);
-  left: 0;
+  inset: 0;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s;
+  touch-action: pan-y;
+}
+
+.lit .stage canvas {
+  opacity: 1;
+}
+
+.door,
+.patch {
+  position: absolute;
+  top: var(--door-top);
+  left: calc(var(--edge) + var(--index) * (var(--width) + var(--gap)));
+  width: var(--width);
+}
+
+.patch {
+  bottom: var(--door-bottom);
   background: linear-gradient(var(--light), var(--deep));
+}
+
+.door {
+  bottom: 112px;
+  text-decoration: none;
 }
 
 .door:focus-visible {
@@ -71,6 +97,21 @@
   position: absolute;
   top: calc(100% - var(--door-bottom) + 112px + 14px);
   left: 0;
+}
+
+/* Keeps the shades below behind the names of all doors, not only their own */
+.doors {
+  isolation: isolate;
+}
+
+/* Softens the reflection on the floor behind the letters, it can be as bright as they are */
+.lit .label::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -18px -10px;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  filter: blur(14px);
 }
 
 .count {
@@ -90,9 +131,44 @@
   white-space: nowrap;
 }
 
-.door:hover .room {
+.hall:not(.lit) .door:hover .room {
   text-decoration: underline;
   text-decoration-thickness: 2px;
+}
+
+/* There is only room for it next to a door that has opened */
+.detail {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.lit .open .detail {
+  opacity: 1;
+}
+
+@media (min-width: 861px) {
+  .count {
+    white-space: nowrap;
+  }
+
+  .room {
+    width: max-content;
+    transform-origin: 0 100%;
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .lit:has(.open) .door:not(.open) .room {
+    transform: scale(0.85);
+  }
+}
+
+/* On the way through a door only the light is left */
+.entering .doors,
+.start:has(.entering) .claim,
+.start:has(.entering) .about,
+.start:has(.entering) .footer {
+  opacity: 0;
+  transition: opacity 0.3s;
 }
 
 .footer {
@@ -140,13 +216,31 @@
   }
 
   .main,
+  .hall,
   .doors,
   .doors ul {
     height: auto;
   }
 
+  .stage {
+    position: relative;
+    height: 540px;
+    overflow: hidden;
+  }
+
+  /* A row of doors, the middle one in view */
+  .patch {
+    --middle: round(down, (var(--count) - 1) / 2, 1);
+
+    top: 156px;
+    bottom: 78px;
+    left: calc(14% + (var(--index) - var(--middle)) * (72% + 18px));
+    width: 72%;
+  }
+
   .doors {
-    padding: 152px var(--pad) 10px;
+    position: static;
+    padding: 4px var(--pad) 10px;
   }
 
   .door {
@@ -157,7 +251,8 @@
     border-top: 1px solid var(--line);
   }
 
-  .door::before {
+  .detail,
+  .lit .label::before {
     display: none;
   }
 
