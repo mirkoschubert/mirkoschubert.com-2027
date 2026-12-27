@@ -9,18 +9,32 @@ const isDev = process.env.NODE_ENV === 'development'
  * The browser of a visitor talks to nobody but us and our own statistics. The pages
  * are static, so there is no nonce for the inline scripts of Next.js.
  */
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}${statistics}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "media-src 'self' blob:",
-  `connect-src 'self'${statistics}`,
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'self'",
-  "frame-ancestors 'none'"
-].join('; ')
+const contentSecurityPolicy = (toolbar?: 'toolbar') => {
+  const live = toolbar ? ' https://vercel.live' : ''
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}${statistics}${live}`,
+    `style-src 'self' 'unsafe-inline'${live}`,
+    `img-src 'self' data: blob:${live}${live && ' https://vercel.com'}`,
+    "media-src 'self' blob:",
+    `font-src 'self'${live}${live && ' https://assets.vercel.com'}`,
+    `connect-src 'self'${statistics}${live}${live && ' wss://ws-us3.pusher.com'}`,
+    `frame-src 'self'${live}`,
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'"
+  ].join('; ')
+}
+
+/** The toolbar of Vercel loads only in browsers that have this cookie */
+const toolbarCookie = {
+  type: 'cookie',
+  key: '__vercel_toolbar',
+  value: '1'
+} as const
+
+const website = '/((?!studio(?:/|$)).*)'
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -39,10 +53,24 @@ const nextConfig: NextConfig = {
       ]
     },
     {
-      source: '/((?!studio(?:/|$)).*)',
+      source: website,
+      headers: [{ key: 'Cross-Origin-Opener-Policy', value: 'same-origin' }]
+    },
+    {
+      source: website,
+      missing: [toolbarCookie],
       headers: [
-        { key: 'Content-Security-Policy', value: contentSecurityPolicy },
-        { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' }
+        { key: 'Content-Security-Policy', value: contentSecurityPolicy() }
+      ]
+    },
+    {
+      source: website,
+      has: [toolbarCookie],
+      headers: [
+        {
+          key: 'Content-Security-Policy',
+          value: contentSecurityPolicy('toolbar')
+        }
       ]
     },
     {
