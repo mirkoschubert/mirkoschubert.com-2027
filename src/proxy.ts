@@ -41,5 +41,6 @@ function route(request: NextRequest, locale: Locale, origin: string) {
 }
 
 export const config = {
-  matcher: ['/((?!api/|_next/|_vercel/|.*\\.).*)', '/sitemap.xml', '/robots.txt']
+  // The Studio answers on every host and has no language
+  matcher: ['/((?!api/|studio(?:/|$)|_next/|_vercel/|.*\\.).*)', '/sitemap.xml', '/robots.txt']
 }

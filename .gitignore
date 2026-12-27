@@ -16,9 +16,9 @@ next-env.d.ts
 .env.*
 !.env.example
 
-# Sanity Studio build artifacts
-studio/dist
-studio/.sanity
+# Sanity
+/dist
+.sanity
 
 # OS
 .DS_Store
